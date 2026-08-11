@@ -1,0 +1,11 @@
+{
+    "name": "instagym/backend",
+    "description": "InstaGym REST API - plain PDO, no framework dependencies",
+    "type": "project",
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "files": []
+    }
+}

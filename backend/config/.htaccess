@@ -1,0 +1,9 @@
+# config/ now lives inside htdocs/ on shared hosting (InfinityFree won't
+# allow FTP uploads above htdocs/), so this blocks it from being served
+# directly over HTTP. PHP's own require_once calls are unaffected.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Deny from all
+</IfModule>
