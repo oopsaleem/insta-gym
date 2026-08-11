@@ -11,6 +11,22 @@ declare(strict_types=1);
 // credentials live in this gitignored file instead — see
 // DEPLOY-INFINITYFREE.md. Local/Docker dev sets real env vars directly and
 // never needs this file.
+//
+// InfinityFree's PHP sandboxes putenv()/getenv() — a putenv() call and a
+// getenv() read of the same key in the same request can still disagree, so
+// env.local.php uses define() constants instead. app_env() checks a
+// constant first (production) and falls back to getenv() (Docker, which
+// sets real process-level env vars via docker-compose.yml, unaffected by
+// the putenv() sandboxing).
+function app_env(string $name, ?string $default = null): ?string
+{
+    if (defined($name)) {
+        return constant($name);
+    }
+    $value = getenv($name);
+    return $value !== false ? $value : $default;
+}
+
 if (file_exists(__DIR__ . '/env.local.php')) {
     require_once __DIR__ . '/env.local.php';
 }

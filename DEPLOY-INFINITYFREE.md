@@ -77,16 +77,26 @@ will never get committed):
 
 ```php
 <?php
-putenv('DB_HOST=sqlXXX.infinityfree.com');   // from step 1
-putenv('DB_PORT=3306');
-putenv('DB_NAME=if0_XXXXXXX_instagym');      // from step 1
-putenv('DB_USER=if0_XXXXXXX');               // from step 1
-putenv('DB_PASS=your_db_password');          // from step 1
+define('DB_HOST', 'sqlXXX.infinityfree.com');   // from step 1
+define('DB_PORT', '3306');
+define('DB_NAME', 'if0_XXXXXXX_instagym');      // from step 1
+define('DB_USER', 'if0_XXXXXXX');               // from step 1
+define('DB_PASS', 'your_db_password');          // from step 1
 
 // Same-origin deploy: no cross-site cookie needed.
-putenv('SESSION_COOKIE_SAMESITE=Lax');
-putenv('SESSION_COOKIE_SECURE=true');        // requires the SSL cert from step 1
+define('SESSION_COOKIE_SAMESITE', 'Lax');
+define('SESSION_COOKIE_SECURE', 'true');        // requires the SSL cert from step 1
 ```
+
+**Use `define()`, not `putenv()`.** InfinityFree's PHP sandboxes
+`putenv()`/`getenv()` — a value set with `putenv()` in this same file can come
+back `false` from `getenv()` later in the very same request, even though the
+file loaded correctly. `backend/config/bootstrap.php` defines an `app_env()`
+helper that checks a `define()`'d constant first and only falls back to
+`getenv()` for local Docker dev (which sets real process-level env vars via
+`docker-compose.yml`, unaffected by this). Every backend file already reads
+config through `app_env()`, so no other backend code changes are needed —
+just use `define()` in this file.
 
 `backend/config/bootstrap.php` already loads this file automatically if present, so
 no other backend code changes are needed.

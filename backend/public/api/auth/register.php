@@ -54,5 +54,8 @@ try {
         json_error('Account already exists', 409);
     }
     error_log('register.php: ' . $e->getMessage());
-    json_error('Something went wrong, please try again', 500);
+    $extra = filter_var(app_env('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOLEAN)
+        ? ['detail' => $e->getMessage()]
+        : [];
+    json_error('Something went wrong, please try again', 500, $extra);
 }

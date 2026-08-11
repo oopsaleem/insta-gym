@@ -13,8 +13,8 @@ declare(strict_types=1);
  * never allowed here.
  */
 if (session_status() === PHP_SESSION_NONE) {
-    $secure   = filter_var(getenv('SESSION_COOKIE_SECURE') ?: 'false', FILTER_VALIDATE_BOOLEAN);
-    $sameSite = getenv('SESSION_COOKIE_SAMESITE') ?: 'None';
+    $secure   = filter_var(app_env('SESSION_COOKIE_SECURE', 'false'), FILTER_VALIDATE_BOOLEAN);
+    $sameSite = app_env('SESSION_COOKIE_SAMESITE', 'None');
     if ($sameSite === 'None') {
         $secure = true;
     }

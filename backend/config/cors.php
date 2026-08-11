@@ -6,7 +6,7 @@ declare(strict_types=1);
  * origin/port, so we echo back a configurable FRONTEND_ORIGIN (not '*',
  * since credentials are involved) and allow the headers/methods the SPA needs.
  */
-$frontendOrigin = getenv('FRONTEND_ORIGIN') ?: 'http://localhost:5173';
+$frontendOrigin = app_env('FRONTEND_ORIGIN', 'http://localhost:5173');
 
 $requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
 if ($requestOrigin !== '' && $requestOrigin === $frontendOrigin) {

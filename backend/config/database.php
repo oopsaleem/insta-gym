@@ -11,11 +11,11 @@ function getDB(): PDO
         return $pdo;
     }
 
-    $host = getenv('DB_HOST') ?: '127.0.0.1';
-    $port = getenv('DB_PORT') ?: '3306';
-    $name = getenv('DB_NAME') ?: 'instagym';
-    $user = getenv('DB_USER') ?: 'root';
-    $pass = getenv('DB_PASS') ?: '';
+    $host = app_env('DB_HOST', '127.0.0.1');
+    $port = app_env('DB_PORT', '3306');
+    $name = app_env('DB_NAME', 'instagym');
+    $user = app_env('DB_USER', 'root');
+    $pass = app_env('DB_PASS', '');
 
     $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
 

@@ -35,6 +35,9 @@ services:
       # set (see backend/config/auth.php). Chrome treats http://localhost as
       # a secure context, so "true" works for local dev without HTTPS.
       SESSION_COOKIE_SECURE: "true"
+    volumes:
+      - ./backend/public:/app/public
+      - ./backend/config:/app/public/config
     ports:
       - "8090:8080"
 
@@ -46,6 +49,9 @@ services:
       - backend
     environment:
       VITE_API_URL: http://localhost:8090/api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
     ports:
       - "5180:5173"
 
