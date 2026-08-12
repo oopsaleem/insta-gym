@@ -3,16 +3,21 @@ declare(strict_types=1);
 
 /**
  * CORS handling for the JSON API. The React dev server runs on a different
- * origin/port, so we echo back a configurable FRONTEND_ORIGIN (not '*',
- * since credentials are involved) and allow the headers/methods the SPA needs.
+ * origin/port, so we echo back the matching FRONTEND_ORIGIN (not '*', since
+ * credentials are involved) and allow the headers/methods the SPA needs.
+ *
+ * FRONTEND_ORIGIN accepts a comma-separated allowlist, since the frontend
+ * may run either in Docker (localhost:5180) or locally via `npm run dev`
+ * against this same backend (localhost:5173).
  */
-$frontendOrigin = app_env('FRONTEND_ORIGIN', 'http://localhost:5173');
+$allowedOrigins = array_filter(array_map(
+    'trim',
+    explode(',', app_env('FRONTEND_ORIGIN', 'http://localhost:5173'))
+));
 
 $requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($requestOrigin !== '' && $requestOrigin === $frontendOrigin) {
-    header('Access-Control-Allow-Origin: ' . $frontendOrigin);
-} else {
-    header('Access-Control-Allow-Origin: ' . $frontendOrigin);
+if (in_array($requestOrigin, $allowedOrigins, true)) {
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
 }
 
 header('Access-Control-Allow-Credentials: true');

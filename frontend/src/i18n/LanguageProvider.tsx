@@ -1,15 +1,22 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DirectionProvider } from '@/components/ui/direction';
 import { RTL_LANGUAGES } from './index';
+
+function dirFor(lang: string): 'rtl' | 'ltr' {
+  return RTL_LANGUAGES.includes(lang) ? 'rtl' : 'ltr';
+}
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
+  const [dir, setDir] = useState<'rtl' | 'ltr'>(() => dirFor(i18n.language));
 
   useEffect(() => {
     const applyDirection = (lang: string) => {
-      const dir = RTL_LANGUAGES.includes(lang) ? 'rtl' : 'ltr';
-      document.documentElement.dir = dir;
+      const next = dirFor(lang);
+      document.documentElement.dir = next;
       document.documentElement.lang = lang;
+      setDir(next);
     };
 
     applyDirection(i18n.language);
@@ -19,5 +26,5 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     };
   }, [i18n]);
 
-  return <>{children}</>;
+  return <DirectionProvider direction={dir}>{children}</DirectionProvider>;
 }

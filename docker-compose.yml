@@ -30,7 +30,9 @@ services:
       DB_NAME: instagym
       DB_USER: root
       DB_PASS: root
-      FRONTEND_ORIGIN: http://localhost:5180
+      # Comma-separated allowlist: 5180 is the dockerized frontend, 5173 is
+      # `cd frontend && npm run dev` running locally against this backend.
+      FRONTEND_ORIGIN: http://localhost:5180,http://localhost:5173
       # SameSite=None cookies are dropped by browsers unless Secure is also
       # set (see backend/config/auth.php). Chrome treats http://localhost as
       # a secure context, so "true" works for local dev without HTTPS.
