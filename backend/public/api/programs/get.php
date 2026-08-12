@@ -8,7 +8,7 @@ require_auth();
 $uid = current_user()['id'];
 $id  = (int) ($_GET['id'] ?? 0);
 if (!$id) {
-    json_error('Missing id', 400);
+    json_error('common.missing_id', 400);
 }
 
 $db = getDB();
@@ -16,7 +16,7 @@ $stmt = $db->prepare('SELECT id, name, description, created_at, updated_at FROM 
 $stmt->execute([$id, $uid]);
 $program = $stmt->fetch();
 if (!$program) {
-    json_error('Program not found', 404);
+    json_error('programs.not_found', 404);
 }
 
 $exStmt = $db->prepare(

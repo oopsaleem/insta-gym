@@ -10,7 +10,7 @@ $uid  = current_user()['id'];
 $body = json_body();
 $pid  = (int) ($body['program_id'] ?? 0);
 if (!$pid) {
-    json_error('Missing program_id', 400);
+    json_error('workout.missing_program_id', 400);
 }
 
 $db = getDB();
@@ -20,7 +20,7 @@ $activeStmt = $db->prepare('SELECT id FROM workout_sessions WHERE user_id = ? AN
 $activeStmt->execute([$uid]);
 $activeSession = $activeStmt->fetchColumn();
 if ($activeSession) {
-    json_error('You already have an active workout session', 409, ['session_id' => (int) $activeSession]);
+    json_error('workout.active_session_exists', 409, ['session_id' => (int) $activeSession]);
 }
 
 // Verify ownership.
@@ -28,7 +28,7 @@ $prog = $db->prepare('SELECT id, name FROM programs WHERE id = ? AND user_id = ?
 $prog->execute([$pid, $uid]);
 $program = $prog->fetch();
 if (!$program) {
-    json_error('Program not found', 404);
+    json_error('programs.not_found', 404);
 }
 
 $peStmt = $db->prepare(
@@ -114,5 +114,5 @@ try {
 } catch (Exception $e) {
     $db->rollBack();
     error_log('start-session.php: ' . $e->getMessage());
-    json_error('Could not start session', 500);
+    json_error('workout.start_failed', 500);
 }

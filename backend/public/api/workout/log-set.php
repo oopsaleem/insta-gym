@@ -15,16 +15,16 @@ $reps   = isset($body['reps'])   && $body['reps']   !== '' && $body['reps']   !=
 $rpe    = isset($body['rpe'])    && $body['rpe']    !== '' && $body['rpe']    !== null ? (float) $body['rpe']    : null;
 
 if (!$setId) {
-    json_error('Missing set_id', 400);
+    json_error('workout.missing_set_id', 400);
 }
 if ($weight !== null && ($weight < 0 || $weight > 1000)) {
-    json_error('Weight must be between 0 and 1000', 422, ['field' => 'weight']);
+    json_error('workout.weight_range', 422, ['field' => 'weight']);
 }
 if ($reps !== null && ($reps < 1 || $reps > 200)) {
-    json_error('Reps must be between 1 and 200', 422, ['field' => 'reps']);
+    json_error('workout.reps_range', 422, ['field' => 'reps']);
 }
 if ($rpe !== null && ($rpe < 0 || $rpe > 10)) {
-    json_error('RPE must be between 0 and 10', 422, ['field' => 'rpe']);
+    json_error('workout.rpe_range', 422, ['field' => 'rpe']);
 }
 
 function calc_one_rm(float $w, int $r, string $formula): float
@@ -54,7 +54,7 @@ try {
     $st->execute([$setId, $uid]);
     $set = $st->fetch();
     if (!$set) {
-        json_error('Set not found or session already finished', 404);
+        json_error('workout.set_not_found_or_finished', 404);
     }
 
     $stU = $db->prepare('SELECT rm_formula FROM user_settings WHERE user_id = ?');
@@ -114,5 +114,5 @@ try {
     ]);
 } catch (PDOException $e) {
     error_log('log-set.php: ' . $e->getMessage());
-    json_error('Database error', 500);
+    json_error('common.database_error', 500);
 }

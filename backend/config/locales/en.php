@@ -1,0 +1,46 @@
+<?php
+declare(strict_types=1);
+
+return [
+    'common.method_not_allowed' => 'Method not allowed',
+    'common.unauthorized' => 'Unauthorized',
+    'common.invalid_csrf' => 'Invalid or missing CSRF token',
+    'common.missing_id' => 'Missing id',
+    'common.database_error' => 'Database error',
+    'common.server_error' => 'Something went wrong, please try again',
+
+    'auth.identifier_password_required' => 'Please enter your username/email and password',
+    'auth.invalid_credentials' => 'Invalid username/email or password',
+    'auth.username_length' => 'Username must be between 3 and 60 characters',
+    'auth.username_chars' => 'Username may only contain letters, numbers, underscores, dots and hyphens',
+    'auth.email_invalid' => 'Please enter a valid email address',
+    'auth.password_length' => 'Password must be at least 8 characters',
+    'auth.passwords_mismatch' => 'Passwords do not match',
+    'auth.username_taken' => 'That username is already taken',
+    'auth.email_taken' => 'That email is already registered',
+    'auth.account_exists' => 'Account already exists',
+
+    'programs.name_required' => 'Program name is required (max 120 characters)',
+    'programs.exercises_required' => 'Add at least one exercise to the program',
+    'programs.exercises_invalid' => 'One or more exercises do not exist',
+    'programs.create_failed' => 'Could not create program',
+    'programs.not_found' => 'Program not found',
+
+    'workout.missing_session_or_exercise' => 'Missing session_id or exercise_id',
+    'workout.session_not_found_or_finished' => 'Session not found or already finished',
+    'workout.exercise_not_found' => 'Exercise not found',
+    'workout.missing_session_id' => 'Missing session_id',
+    'workout.active_session_not_found' => 'Active session not found',
+    'workout.session_not_found' => 'Session not found',
+    'workout.session_already_finished' => 'Session is already finished',
+    'workout.finish_failed' => 'Could not finish session',
+    'workout.missing_set_id' => 'Missing set_id',
+    'workout.weight_range' => 'Weight must be between 0 and 1000',
+    'workout.reps_range' => 'Reps must be between 1 and 200',
+    'workout.rpe_range' => 'RPE must be between 0 and 10',
+    'workout.set_not_found_or_finished' => 'Set not found or session already finished',
+    'workout.session_not_finished_yet' => 'Session is not finished yet',
+    'workout.missing_program_id' => 'Missing program_id',
+    'workout.active_session_exists' => 'You already have an active workout session',
+    'workout.start_failed' => 'Could not start session',
+];

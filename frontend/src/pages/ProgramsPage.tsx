@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { apiFetch, ApiError } from '../api/client';
 import type { Exercise, Program } from '../api/types';
 
@@ -10,6 +11,7 @@ interface DraftExercise {
 }
 
 export default function ProgramsPage() {
+  const { t } = useTranslation();
   const [programs, setPrograms] = useState<Program[]>([]);
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [name, setName] = useState('');
@@ -25,7 +27,7 @@ export default function ProgramsPage() {
       const res = await apiFetch<{ programs: Program[] }>('programs/list.php');
       setPrograms(res.programs);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load programs');
+      setError(err instanceof ApiError ? err.message : t('programs.loadError'));
     }
   }
 
@@ -34,6 +36,7 @@ export default function ProgramsPage() {
     apiFetch<{ exercises: Exercise[] }>('exercises/list.php')
       .then((res) => setExercises(res.exercises))
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function addExerciseToDraft() {
@@ -55,7 +58,7 @@ export default function ProgramsPage() {
     e.preventDefault();
     setError('');
     if (draft.length === 0) {
-      setError('Add at least one exercise');
+      setError(t('programs.addAtLeastOne'));
       return;
     }
     setSubmitting(true);
@@ -79,7 +82,7 @@ export default function ProgramsPage() {
       setShowForm(false);
       await loadPrograms();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not create program');
+      setError(err instanceof ApiError ? err.message : t('programs.createError'));
     } finally {
       setSubmitting(false);
     }
@@ -90,7 +93,7 @@ export default function ProgramsPage() {
       await apiFetch('programs/delete.php', { method: 'DELETE', body: { id } });
       await loadPrograms();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not delete program');
+      setError(err instanceof ApiError ? err.message : t('programs.deleteError'));
     }
   }
 
@@ -101,9 +104,9 @@ export default function ProgramsPage() {
   return (
     <main className="page">
       <div className="section-header">
-        <h1>Programs</h1>
+        <h1>{t('programs.title')}</h1>
         <button className="btn btn-primary" onClick={() => setShowForm(!showForm)}>
-          {showForm ? 'Cancel' : 'New program'}
+          {showForm ? t('programs.cancel') : t('programs.newProgram')}
         </button>
       </div>
 
@@ -112,7 +115,7 @@ export default function ProgramsPage() {
       {showForm && (
         <form className="card form-card" onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="prog-name">Name</label>
+            <label htmlFor="prog-name">{t('programs.name')}</label>
             <input
               id="prog-name"
               className="form-control"
@@ -123,7 +126,7 @@ export default function ProgramsPage() {
             />
           </div>
           <div className="form-group">
-            <label htmlFor="prog-desc">Description</label>
+            <label htmlFor="prog-desc">{t('programs.description')}</label>
             <textarea
               id="prog-desc"
               className="form-control"
@@ -133,10 +136,10 @@ export default function ProgramsPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="ex-picker">Add exercise</label>
+            <label htmlFor="ex-picker">{t('programs.addExercise')}</label>
             <div className="picker-row">
               <select id="ex-picker" className="form-control" value={pickerExerciseId} onChange={(e) => setPickerExerciseId(e.target.value)}>
-                <option value="">Select an exercise…</option>
+                <option value="">{t('programs.selectExercise')}</option>
                 {exercises.map((ex) => (
                   <option key={ex.id} value={ex.id}>
                     {ex.name} ({ex.body_part})
@@ -144,7 +147,7 @@ export default function ProgramsPage() {
                 ))}
               </select>
               <button type="button" className="btn btn-ghost" onClick={addExerciseToDraft}>
-                Add
+                {t('programs.add')}
               </button>
             </div>
           </div>
@@ -153,10 +156,10 @@ export default function ProgramsPage() {
             <table className="draft-table">
               <thead>
                 <tr>
-                  <th>Exercise</th>
-                  <th>Sets</th>
-                  <th>Reps</th>
-                  <th>Weight (kg)</th>
+                  <th>{t('programs.exercise')}</th>
+                  <th>{t('programs.sets')}</th>
+                  <th>{t('programs.reps')}</th>
+                  <th>{t('programs.weightKg')}</th>
                   <th></th>
                 </tr>
               </thead>
@@ -200,7 +203,7 @@ export default function ProgramsPage() {
                     </td>
                     <td>
                       <button type="button" className="btn btn-ghost btn-sm" onClick={() => removeDraft(d.exercise_id)}>
-                        Remove
+                        {t('programs.remove')}
                       </button>
                     </td>
                   </tr>
@@ -210,7 +213,7 @@ export default function ProgramsPage() {
           )}
 
           <button className="btn btn-primary" type="submit" disabled={submitting}>
-            {submitting ? 'Saving…' : 'Save program'}
+            {submitting ? t('programs.saving') : t('programs.saveProgram')}
           </button>
         </form>
       )}
@@ -220,9 +223,9 @@ export default function ProgramsPage() {
           <div className="card" key={p.id}>
             <h3>{p.name}</h3>
             {p.description && <p className="muted">{p.description}</p>}
-            <p className="muted">{p.exercise_count} exercises</p>
+            <p className="muted">{t('programs.exercisesCount', { count: p.exercise_count })}</p>
             <button className="btn btn-ghost" onClick={() => deleteProgram(p.id)}>
-              Delete
+              {t('programs.delete')}
             </button>
           </div>
         ))}

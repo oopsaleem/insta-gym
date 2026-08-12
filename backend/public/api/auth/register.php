@@ -12,19 +12,19 @@ $password  = (string) ($body['password'] ?? '');
 $password2 = (string) ($body['password_confirmation'] ?? $body['password2'] ?? '');
 
 if (strlen($username) < 3 || strlen($username) > 60) {
-    json_error('Username must be between 3 and 60 characters', 422, ['field' => 'username']);
+    json_error('auth.username_length', 422, ['field' => 'username']);
 }
 if (!preg_match('/^[a-zA-Z0-9_.\-]+$/', $username)) {
-    json_error('Username may only contain letters, numbers, underscores, dots and hyphens', 422, ['field' => 'username']);
+    json_error('auth.username_chars', 422, ['field' => 'username']);
 }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    json_error('Please enter a valid email address', 422, ['field' => 'email']);
+    json_error('auth.email_invalid', 422, ['field' => 'email']);
 }
 if (strlen($password) < 8) {
-    json_error('Password must be at least 8 characters', 422, ['field' => 'password']);
+    json_error('auth.password_length', 422, ['field' => 'password']);
 }
 if ($password !== $password2) {
-    json_error('Passwords do not match', 422, ['field' => 'password_confirmation']);
+    json_error('auth.passwords_mismatch', 422, ['field' => 'password_confirmation']);
 }
 
 try {
@@ -46,16 +46,16 @@ try {
     if ($e->getCode() === '23000') {
         $msg = $e->getMessage();
         if (str_contains($msg, 'username')) {
-            json_error('That username is already taken', 409, ['field' => 'username']);
+            json_error('auth.username_taken', 409, ['field' => 'username']);
         }
         if (str_contains($msg, 'email')) {
-            json_error('That email is already registered', 409, ['field' => 'email']);
+            json_error('auth.email_taken', 409, ['field' => 'email']);
         }
-        json_error('Account already exists', 409);
+        json_error('auth.account_exists', 409);
     }
     error_log('register.php: ' . $e->getMessage());
     $extra = filter_var(app_env('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOLEAN)
         ? ['detail' => $e->getMessage()]
         : [];
-    json_error('Something went wrong, please try again', 500, $extra);
+    json_error('common.server_error', 500, $extra);
 }

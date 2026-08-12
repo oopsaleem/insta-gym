@@ -31,6 +31,7 @@ if (file_exists(__DIR__ . '/env.local.php')) {
     require_once __DIR__ . '/env.local.php';
 }
 
+require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/cors.php';
 require_once __DIR__ . '/auth.php';
@@ -44,10 +45,15 @@ function json_response(array $data, int $status = 200): void
     exit;
 }
 
-function json_error(string $message, int $status = 400, array $extra = []): void
+/**
+ * $messageKey is a translation key (see config/locales/*.php), translated
+ * for the current request's locale. $params fill {{placeholders}} in the
+ * message; $extra is merged into the response body as-is (e.g. ['field' => ...]).
+ */
+function json_error(string $messageKey, int $status = 400, array $extra = [], array $params = []): void
 {
     http_response_code($status);
-    echo json_encode(array_merge(['error' => $message], $extra), JSON_UNESCAPED_UNICODE);
+    echo json_encode(array_merge(['error' => t($messageKey, $params)], $extra), JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -64,7 +70,7 @@ function json_body(): array
 function require_method(string $method): void
 {
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== $method) {
-        json_error('Method not allowed', 405);
+        json_error('common.method_not_allowed', 405);
     }
 }
 

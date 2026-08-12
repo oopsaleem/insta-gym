@@ -13,7 +13,7 @@ $sid = (int) ($body['session_id'] ?? 0);
 $eid = (string) ($body['exercise_id'] ?? '');
 
 if (!$sid || $eid === '') {
-    json_error('Missing session_id or exercise_id', 400);
+    json_error('workout.missing_session_or_exercise', 400);
 }
 
 $db = getDB();
@@ -22,13 +22,13 @@ try {
     $sessStmt = $db->prepare('SELECT id FROM workout_sessions WHERE id = ? AND user_id = ? AND finished_at IS NULL');
     $sessStmt->execute([$sid, $uid]);
     if (!$sessStmt->fetchColumn()) {
-        json_error('Session not found or already finished', 404);
+        json_error('workout.session_not_found_or_finished', 404);
     }
 
     $exStmt = $db->prepare('SELECT id FROM exercises WHERE id = ?');
     $exStmt->execute([$eid]);
     if (!$exStmt->fetchColumn()) {
-        json_error('Exercise not found', 404);
+        json_error('workout.exercise_not_found', 404);
     }
 
     $maxStmt = $db->prepare('SELECT MAX(set_number) AS max_set FROM workout_sets WHERE session_id = ? AND exercise_id = ?');
@@ -45,5 +45,5 @@ try {
     json_response(['ok' => true, 'set_id' => (int) $db->lastInsertId(), 'set_number' => $nextSetNum], 201);
 } catch (PDOException $e) {
     error_log('add-exercise.php: ' . $e->getMessage());
-    json_error('Database error', 500);
+    json_error('common.database_error', 500);
 }

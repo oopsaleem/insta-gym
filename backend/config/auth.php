@@ -53,7 +53,7 @@ function is_logged_in(): bool
 function require_auth(): void
 {
     if (!is_logged_in()) {
-        json_error('Unauthorized', 401);
+        json_error('common.unauthorized', 401);
     }
 }
 
@@ -104,6 +104,6 @@ function csrf_from_header(): ?string
 function require_csrf(): void
 {
     if (!verify_csrf(csrf_from_header())) {
-        json_error('Invalid or missing CSRF token', 403);
+        json_error('common.invalid_csrf', 403);
     }
 }

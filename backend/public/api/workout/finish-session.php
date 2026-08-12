@@ -14,7 +14,7 @@ $title = isset($body['title']) ? trim((string) $body['title']) : null;
 $notes = isset($body['notes']) ? trim((string) $body['notes']) : null;
 
 if (!$sid) {
-    json_error('Missing session_id', 400);
+    json_error('workout.missing_session_id', 400);
 }
 
 $db = getDB();
@@ -23,10 +23,10 @@ $st = $db->prepare('SELECT id, finished_at FROM workout_sessions WHERE id = ? AN
 $st->execute([$sid, $uid]);
 $session = $st->fetch();
 if (!$session) {
-    json_error('Session not found', 404);
+    json_error('workout.session_not_found', 404);
 }
 if ($session['finished_at']) {
-    json_error('Session is already finished', 409);
+    json_error('workout.session_already_finished', 409);
 }
 
 try {
@@ -36,5 +36,5 @@ try {
     json_response(['ok' => true, 'session_id' => $sid]);
 } catch (PDOException $e) {
     error_log('finish-session.php: ' . $e->getMessage());
-    json_error('Could not finish session', 500);
+    json_error('workout.finish_failed', 500);
 }

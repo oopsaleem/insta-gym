@@ -1,3 +1,5 @@
+import i18n from '../i18n';
+
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 
 let csrfToken: string | null = null;
@@ -42,7 +44,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     if (qs) url += `?${qs}`;
   }
 
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { 'X-App-Locale': i18n.language };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken;
 

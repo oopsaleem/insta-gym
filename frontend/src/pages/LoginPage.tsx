@@ -1,11 +1,13 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
 import { ApiError } from '../api/client';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -19,7 +21,7 @@ export default function LoginPage() {
       await login(identifier, password);
       navigate('/');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Something went wrong');
+      setError(err instanceof ApiError ? err.message : t('common.genericError'));
     } finally {
       setSubmitting(false);
     }
@@ -31,12 +33,12 @@ export default function LoginPage() {
         <h1 className="auth-title">
           Insta<span className="accent">Gym</span>
         </h1>
-        <p className="auth-subtitle">Sign in to your account</p>
+        <p className="auth-subtitle">{t('auth.signInSubtitle')}</p>
 
         {error && <div className="alert alert-error">{error}</div>}
 
         <div className="form-group">
-          <label htmlFor="identifier">Username or email</label>
+          <label htmlFor="identifier">{t('auth.usernameOrEmail')}</label>
           <input
             id="identifier"
             className="form-control"
@@ -48,7 +50,7 @@ export default function LoginPage() {
         </div>
 
         <div className="form-group">
-          <label htmlFor="password">Password</label>
+          <label htmlFor="password">{t('auth.password')}</label>
           <input
             id="password"
             type="password"
@@ -60,11 +62,11 @@ export default function LoginPage() {
         </div>
 
         <button className="btn btn-primary btn-block" type="submit" disabled={submitting}>
-          {submitting ? 'Signing in…' : 'Sign in'}
+          {submitting ? t('auth.signingIn') : t('auth.signIn')}
         </button>
 
         <p className="auth-footer">
-          No account? <Link to="/register">Create one</Link>
+          {t('auth.noAccount')} <Link to="/register">{t('auth.createOne')}</Link>
         </p>
       </form>
     </main>

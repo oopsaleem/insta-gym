@@ -8,7 +8,7 @@ require_auth();
 $uid = current_user()['id'];
 $id  = (int) ($_GET['id'] ?? 0);
 if (!$id) {
-    json_error('Missing id', 400);
+    json_error('common.missing_id', 400);
 }
 
 $db = getDB();
@@ -19,10 +19,10 @@ $stmt = $db->prepare(
 $stmt->execute([$id, $uid]);
 $session = $stmt->fetch();
 if (!$session) {
-    json_error('Session not found', 404);
+    json_error('workout.session_not_found', 404);
 }
 if (!$session['finished_at']) {
-    json_error('Session is not finished yet', 409);
+    json_error('workout.session_not_finished_yet', 409);
 }
 
 $setsStmt = $db->prepare(

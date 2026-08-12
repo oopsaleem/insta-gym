@@ -9,7 +9,7 @@ $identifier = trim((string) ($body['identifier'] ?? ''));
 $password   = (string) ($body['password'] ?? '');
 
 if ($identifier === '' || $password === '') {
-    json_error('Please enter your username/email and password', 422);
+    json_error('auth.identifier_password_required', 422);
 }
 
 $db = getDB();
@@ -18,7 +18,7 @@ $stmt->execute([$identifier, $identifier]);
 $user = $stmt->fetch();
 
 if (!$user || !password_verify($password, $user['password_hash'])) {
-    json_error('Invalid username/email or password', 401);
+    json_error('auth.invalid_credentials', 401);
 }
 
 ensure_user_settings($db, (int) $user['id']);

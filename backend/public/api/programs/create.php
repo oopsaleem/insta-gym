@@ -14,10 +14,10 @@ $description = trim((string) ($body['description'] ?? ''));
 $exercises   = is_array($body['exercises'] ?? null) ? $body['exercises'] : [];
 
 if ($name === '' || strlen($name) > 120) {
-    json_error('Program name is required (max 120 characters)', 422, ['field' => 'name']);
+    json_error('programs.name_required', 422, ['field' => 'name']);
 }
 if (empty($exercises)) {
-    json_error('Add at least one exercise to the program', 422, ['field' => 'exercises']);
+    json_error('programs.exercises_required', 422, ['field' => 'exercises']);
 }
 
 $db = getDB();
@@ -55,8 +55,8 @@ try {
 } catch (PDOException $e) {
     $db->rollBack();
     if ($e->getCode() === '23000') {
-        json_error('One or more exercises do not exist', 422);
+        json_error('programs.exercises_invalid', 422);
     }
     error_log('programs/create.php: ' . $e->getMessage());
-    json_error('Could not create program', 500);
+    json_error('programs.create_failed', 500);
 }

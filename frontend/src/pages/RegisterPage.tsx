@@ -1,11 +1,13 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
 import { ApiError } from '../api/client';
 
 export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -17,7 +19,7 @@ export default function RegisterPage() {
     e.preventDefault();
     setError('');
     if (password !== password2) {
-      setError('Passwords do not match');
+      setError(t('auth.passwordsMismatch'));
       return;
     }
     setSubmitting(true);
@@ -25,7 +27,7 @@ export default function RegisterPage() {
       await register(username, email, password, password2);
       navigate('/');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Something went wrong');
+      setError(err instanceof ApiError ? err.message : t('common.genericError'));
     } finally {
       setSubmitting(false);
     }
@@ -37,12 +39,12 @@ export default function RegisterPage() {
         <h1 className="auth-title">
           Insta<span className="accent">Gym</span>
         </h1>
-        <p className="auth-subtitle">Create your account</p>
+        <p className="auth-subtitle">{t('auth.createSubtitle')}</p>
 
         {error && <div className="alert alert-error">{error}</div>}
 
         <div className="form-group">
-          <label htmlFor="username">Username</label>
+          <label htmlFor="username">{t('auth.username')}</label>
           <input
             id="username"
             className="form-control"
@@ -56,7 +58,7 @@ export default function RegisterPage() {
         </div>
 
         <div className="form-group">
-          <label htmlFor="email">Email</label>
+          <label htmlFor="email">{t('auth.email')}</label>
           <input
             id="email"
             type="email"
@@ -68,7 +70,7 @@ export default function RegisterPage() {
         </div>
 
         <div className="form-group">
-          <label htmlFor="password">Password</label>
+          <label htmlFor="password">{t('auth.password')}</label>
           <input
             id="password"
             type="password"
@@ -81,7 +83,7 @@ export default function RegisterPage() {
         </div>
 
         <div className="form-group">
-          <label htmlFor="password2">Confirm password</label>
+          <label htmlFor="password2">{t('auth.confirmPassword')}</label>
           <input
             id="password2"
             type="password"
@@ -93,11 +95,11 @@ export default function RegisterPage() {
         </div>
 
         <button className="btn btn-primary btn-block" type="submit" disabled={submitting}>
-          {submitting ? 'Creating account…' : 'Create account'}
+          {submitting ? t('auth.creatingAccount') : t('auth.createAccount')}
         </button>
 
         <p className="auth-footer">
-          Already have an account? <Link to="/login">Sign in</Link>
+          {t('auth.haveAccount')} <Link to="/login">{t('auth.signInLink')}</Link>
         </p>
       </form>
     </main>

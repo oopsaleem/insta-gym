@@ -1,0 +1,46 @@
+<?php
+declare(strict_types=1);
+
+return [
+    'common.method_not_allowed' => 'الطريقة غير مسموحة',
+    'common.unauthorized' => 'غير مصرح',
+    'common.invalid_csrf' => 'رمز CSRF غير صالح أو مفقود',
+    'common.missing_id' => 'المعرف مفقود',
+    'common.database_error' => 'خطأ في قاعدة البيانات',
+    'common.server_error' => 'حدث خطأ ما، يرجى المحاولة مرة أخرى',
+
+    'auth.identifier_password_required' => 'يرجى إدخال اسم المستخدم أو البريد الإلكتروني وكلمة المرور',
+    'auth.invalid_credentials' => 'اسم المستخدم/البريد الإلكتروني أو كلمة المرور غير صحيحة',
+    'auth.username_length' => 'يجب أن يكون اسم المستخدم بين 3 و60 حرفًا',
+    'auth.username_chars' => 'يجوز أن يحتوي اسم المستخدم فقط على أحرف وأرقام وشرطات سفلية ونقاط وشرطات',
+    'auth.email_invalid' => 'يرجى إدخال بريد إلكتروني صالح',
+    'auth.password_length' => 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل',
+    'auth.passwords_mismatch' => 'كلمتا المرور غير متطابقتين',
+    'auth.username_taken' => 'اسم المستخدم هذا مُستخدم بالفعل',
+    'auth.email_taken' => 'هذا البريد الإلكتروني مسجّل بالفعل',
+    'auth.account_exists' => 'الحساب موجود بالفعل',
+
+    'programs.name_required' => 'اسم البرنامج مطلوب (بحد أقصى 120 حرفًا)',
+    'programs.exercises_required' => 'أضف تمرينًا واحدًا على الأقل إلى البرنامج',
+    'programs.exercises_invalid' => 'تمرين واحد أو أكثر غير موجود',
+    'programs.create_failed' => 'تعذّر إنشاء البرنامج',
+    'programs.not_found' => 'البرنامج غير موجود',
+
+    'workout.missing_session_or_exercise' => 'معرّف الجلسة أو التمرين مفقود',
+    'workout.session_not_found_or_finished' => 'الجلسة غير موجودة أو انتهت بالفعل',
+    'workout.exercise_not_found' => 'التمرين غير موجود',
+    'workout.missing_session_id' => 'معرّف الجلسة مفقود',
+    'workout.active_session_not_found' => 'الجلسة النشطة غير موجودة',
+    'workout.session_not_found' => 'الجلسة غير موجودة',
+    'workout.session_already_finished' => 'الجلسة منتهية بالفعل',
+    'workout.finish_failed' => 'تعذّر إنهاء الجلسة',
+    'workout.missing_set_id' => 'معرّف المجموعة مفقود',
+    'workout.weight_range' => 'يجب أن يكون الوزن بين 0 و1000',
+    'workout.reps_range' => 'يجب أن تكون التكرارات بين 1 و200',
+    'workout.rpe_range' => 'يجب أن يكون معدل الجهد بين 0 و10',
+    'workout.set_not_found_or_finished' => 'المجموعة غير موجودة أو انتهت الجلسة بالفعل',
+    'workout.session_not_finished_yet' => 'الجلسة لم تنتهِ بعد',
+    'workout.missing_program_id' => 'معرّف البرنامج مفقود',
+    'workout.active_session_exists' => 'لديك بالفعل جلسة تمرين نشطة',
+    'workout.start_failed' => 'تعذّر بدء الجلسة',
+];
