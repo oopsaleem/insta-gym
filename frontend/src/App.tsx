@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, ProtectedRoute, useAuth } from './auth/AuthContext';
+import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
@@ -13,44 +14,46 @@ function AppRoutes() {
 
   return (
     <>
-      {user && <NavBar />}
-      <Routes>
-        <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
-        <Route path="/register" element={user ? <Navigate to="/" replace /> : <RegisterPage />} />
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/programs"
-          element={
-            <ProtectedRoute>
-              <ProgramsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/workout/:sessionId"
-          element={
-            <ProtectedRoute>
-              <WorkoutSessionPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/workout/:sessionId/result"
-          element={
-            <ProtectedRoute>
-              <WorkoutResultPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <div className="flex min-h-screen flex-col">
+        {user && <NavBar />}
+        <main className="flex-1 pb-20 lg:pb-6">
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:p-6">
+            <Routes>
+              <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
+              <Route path="/register" element={user ? <Navigate to="/" replace /> : <RegisterPage />} />
+              <Route path="/" element={user ? <ProtectedRoute><DashboardPage /></ProtectedRoute> : <LandingPage />} />
+              <Route
+                path="/programs"
+                element={
+                  <ProtectedRoute>
+                    <ProgramsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/workout/:sessionId"
+                element={
+                  <ProtectedRoute>
+                    <WorkoutSessionPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/workout/:sessionId/result"
+                element={
+                  <ProtectedRoute>
+                    <WorkoutResultPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </main>
+        <div className="hidden p-4 text-center font-mono text-xs text-muted-foreground lg:block">
+          (Press <kbd>d</kbd> to toggle dark mode)
+        </div>
+      </div>
     </>
   );
 }

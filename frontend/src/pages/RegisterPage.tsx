@@ -3,6 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
 import { ApiError } from '../api/client';
+import { Button } from '@/styles/base-nova/ui-rtl/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/styles/base-nova/ui-rtl/card';
+import { Field, FieldGroup, FieldLabel } from '@/styles/base-nova/ui-rtl/field';
+import { Input } from '@/styles/base-nova/ui-rtl/input';
+import { Alert, AlertTitle } from '@/styles/base-nova/ui-rtl/alert';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -34,74 +39,82 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="auth-main">
-      <form className="auth-card" onSubmit={handleSubmit}>
-        <h1 className="auth-title">
-          Insta<span className="accent">Gym</span>
-        </h1>
-        <p className="auth-subtitle">{t('auth.createSubtitle')}</p>
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>
+            Insta<span className="accent">Gym</span>
+          </CardTitle>
+          <CardDescription>{t('auth.createSubtitle')}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit}>
+            <FieldGroup>
+              {error && (
+                <Alert variant="destructive">
+                  <AlertTitle>{error}</AlertTitle>
+                </Alert>
+              )}
 
-        {error && <div className="alert alert-error">{error}</div>}
+              <Field>
+                <FieldLabel htmlFor="username">{t('auth.username')}</FieldLabel>
+                <Input
+                  id="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  minLength={3}
+                  maxLength={60}
+                  required
+                  autoFocus
+                />
+              </Field>
 
-        <div className="form-group">
-          <label htmlFor="username">{t('auth.username')}</label>
-          <input
-            id="username"
-            className="form-control"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            minLength={3}
-            maxLength={60}
-            required
-            autoFocus
-          />
-        </div>
+              <Field>
+                <FieldLabel htmlFor="email">{t('auth.email')}</FieldLabel>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </Field>
 
-        <div className="form-group">
-          <label htmlFor="email">{t('auth.email')}</label>
-          <input
-            id="email"
-            type="email"
-            className="form-control"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
+              <Field>
+                <FieldLabel htmlFor="password">{t('auth.password')}</FieldLabel>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  minLength={8}
+                  required
+                />
+              </Field>
 
-        <div className="form-group">
-          <label htmlFor="password">{t('auth.password')}</label>
-          <input
-            id="password"
-            type="password"
-            className="form-control"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={8}
-            required
-          />
-        </div>
+              <Field>
+                <FieldLabel htmlFor="password2">{t('auth.confirmPassword')}</FieldLabel>
+                <Input
+                  id="password2"
+                  type="password"
+                  value={password2}
+                  onChange={(e) => setPassword2(e.target.value)}
+                  required
+                />
+              </Field>
 
-        <div className="form-group">
-          <label htmlFor="password2">{t('auth.confirmPassword')}</label>
-          <input
-            id="password2"
-            type="password"
-            className="form-control"
-            value={password2}
-            onChange={(e) => setPassword2(e.target.value)}
-            required
-          />
-        </div>
+              <Button type="submit" disabled={submitting} className="w-full">
+                {submitting ? t('auth.creatingAccount') : t('auth.createAccount')}
+              </Button>
 
-        <button className="btn btn-primary btn-block" type="submit" disabled={submitting}>
-          {submitting ? t('auth.creatingAccount') : t('auth.createAccount')}
-        </button>
-
-        <p className="auth-footer">
-          {t('auth.haveAccount')} <Link to="/login">{t('auth.signInLink')}</Link>
-        </p>
-      </form>
-    </main>
+              <p className="auth-footer">
+                {t('auth.haveAccount')}{' '}
+                <Button variant="link" render={<Link to="/login" />}>
+                  {t('auth.signInLink')}
+                </Button>
+              </p>
+            </FieldGroup>
+          </form>
+        </CardContent>
+      </Card>
   );
 }

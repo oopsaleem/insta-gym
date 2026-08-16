@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DirectionProvider } from '@/components/ui/direction';
+import { DirectionProvider } from '@/styles/base-nova/ui-rtl/direction';
 import { RTL_LANGUAGES } from './index';
 
 function dirFor(lang: string): 'rtl' | 'ltr' {

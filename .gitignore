@@ -1,3 +1,4 @@
+.agents/
 node_modules/
 frontend/dist/
 backend/config/env.local.php

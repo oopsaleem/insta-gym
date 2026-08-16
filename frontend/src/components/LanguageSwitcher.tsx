@@ -1,6 +1,6 @@
 import { LanguagesIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/styles/base-nova/ui-rtl/button';
 
 export function LanguageSwitcher() {
   const { t, i18n } = useTranslation();

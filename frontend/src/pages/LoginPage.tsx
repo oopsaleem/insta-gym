@@ -3,6 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
 import { ApiError } from '../api/client';
+import { Button } from '@/styles/base-nova/ui-rtl/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/styles/base-nova/ui-rtl/card';
+import { Field, FieldGroup, FieldLabel } from '@/styles/base-nova/ui-rtl/field';
+import { Input } from '@/styles/base-nova/ui-rtl/input';
+import { Alert, AlertTitle } from '@/styles/base-nova/ui-rtl/alert';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -28,47 +33,57 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="auth-main">
-      <form className="auth-card" onSubmit={handleSubmit}>
-        <h1 className="auth-title">
-          Insta<span className="accent">Gym</span>
-        </h1>
-        <p className="auth-subtitle">{t('auth.signInSubtitle')}</p>
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>
+            Insta<span className="accent">Gym</span>
+          </CardTitle>
+          <CardDescription>{t('auth.signInSubtitle')}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit}>
+            <FieldGroup>
+              {error && (
+                <Alert variant="destructive">
+                  <AlertTitle>{error}</AlertTitle>
+                </Alert>
+              )}
 
-        {error && <div className="alert alert-error">{error}</div>}
+              <Field>
+                <FieldLabel htmlFor="identifier">{t('auth.usernameOrEmail')}</FieldLabel>
+                <Input
+                  id="identifier"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  required
+                  autoFocus
+                />
+              </Field>
 
-        <div className="form-group">
-          <label htmlFor="identifier">{t('auth.usernameOrEmail')}</label>
-          <input
-            id="identifier"
-            className="form-control"
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
-            required
-            autoFocus
-          />
-        </div>
+              <Field>
+                <FieldLabel htmlFor="password">{t('auth.password')}</FieldLabel>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </Field>
 
-        <div className="form-group">
-          <label htmlFor="password">{t('auth.password')}</label>
-          <input
-            id="password"
-            type="password"
-            className="form-control"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
+              <Button type="submit" disabled={submitting} className="w-full">
+                {submitting ? t('auth.signingIn') : t('auth.signIn')}
+              </Button>
 
-        <button className="btn btn-primary btn-block" type="submit" disabled={submitting}>
-          {submitting ? t('auth.signingIn') : t('auth.signIn')}
-        </button>
-
-        <p className="auth-footer">
-          {t('auth.noAccount')} <Link to="/register">{t('auth.createOne')}</Link>
-        </p>
-      </form>
-    </main>
+              <p className="auth-footer">
+                {t('auth.noAccount')}{' '}
+                <Button variant="link" render={<Link to="/register" />}>
+                  {t('auth.createOne')}
+                </Button>
+              </p>
+            </FieldGroup>
+          </form>
+        </CardContent>
+      </Card>
   );
 }

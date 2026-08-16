@@ -21,6 +21,17 @@
     "hoursShort": "{{h}}h",
     "genericError": "Something went wrong"
   },
+  "landing": {
+    "badge": "Track. Lift. Progress.",
+    "subtitle": "Plan your training programs, log every set, and watch your strength grow — all in one place.",
+    "getStarted": "Get started",
+    "feature1Title": "Custom programs",
+    "feature1Description": "Build programs with the exercises, sets, and reps that fit your goals.",
+    "feature2Title": "Track progress",
+    "feature2Description": "See your weekly volume and personal records trend over time.",
+    "feature3Title": "Log workouts",
+    "feature3Description": "Record every set as you train and review your history anytime."
+  },
   "auth": {
     "signInSubtitle": "Sign in to your account",
     "createSubtitle": "Create your account",
