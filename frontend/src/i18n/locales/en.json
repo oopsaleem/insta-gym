@@ -19,7 +19,11 @@
     "minutesShort": "{{count}} min",
     "hoursMinutesShort": "{{h}}h {{m}}m",
     "hoursShort": "{{h}}h",
-    "genericError": "Something went wrong"
+    "genericError": "Something went wrong",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "volume": "Volume",
+    "duration": "Duration"
   },
   "landing": {
     "badge": "Track. Lift. Progress.",
@@ -68,9 +72,17 @@
     "noWorkouts": "No finished workouts yet.",
     "workout": "Workout",
     "setsCount": "{{count}} sets",
+    "setsColumn": "Sets",
     "loadError": "Failed to load dashboard",
+    "loadErrorTitle": "Couldn't load your dashboard",
     "startError": "Could not start workout",
-    "discardError": "Could not discard session"
+    "discardError": "Could not discard session",
+    "discardConfirmTitle": "Discard active workout?",
+    "discardConfirmDescription": "You'll lose all unsaved progress on this session.",
+    "discardConfirmAction": "Discard workout",
+    "noProgramsTitle": "No programs yet",
+    "createProgram": "Create a program",
+    "noWorkoutsTitle": "No workouts yet"
   },
   "programs": {
     "title": "Programs",
@@ -93,7 +105,12 @@
     "loadError": "Failed to load programs",
     "addAtLeastOne": "Add at least one exercise",
     "createError": "Could not create program",
-    "deleteError": "Could not delete program"
+    "deleteError": "Could not delete program",
+    "emptyTitle": "No programs yet",
+    "emptyDescription": "Create a program to start planning your training.",
+    "deleteConfirmTitle": "Delete \"{{name}}\"?",
+    "deleteConfirmDescription": "This can't be undone.",
+    "deleteConfirmAction": "Delete program"
   },
   "workout": {
     "finishWorkout": "Finish workout",
@@ -107,10 +124,14 @@
     "selectExercise": "Select an exercise…",
     "add": "Add",
     "workout": "Workout",
+    "logged": "Logged",
     "loadError": "Failed to load session",
+    "loadErrorTitle": "Couldn't load this workout",
     "logError": "Could not log set",
     "addSetError": "Could not add set",
-    "finishError": "Could not finish workout"
+    "finishError": "Could not finish workout",
+    "noExercisesTitle": "No exercises yet",
+    "noExercisesDescription": "Add an exercise below to start logging sets."
   },
   "result": {
     "workoutComplete": "Workout complete",
@@ -124,6 +145,13 @@
     "rpe": "RPE",
     "oneRm": "1RM",
     "pr": "PR",
-    "loadError": "Failed to load result"
+    "prWeight": "Weight",
+    "prReps": "Reps",
+    "prOneRm": "1RM",
+    "prVolume": "Volume",
+    "loadError": "Failed to load result",
+    "loadErrorTitle": "Couldn't load this result",
+    "noSetsTitle": "No sets logged",
+    "noSetsDescription": "This workout was finished without logging any sets."
   }
 }

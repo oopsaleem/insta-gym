@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-16T00:00:00Z",
+  "title": "Design System: InstaGym",
+  "extensions": {
+    "colorMeta": {
+      "iron-green": {
+        "role": "primary",
+        "displayName": "Iron Green",
+        "canonical": "oklch(0.527 0.154 150.069)",
+        "tonalRamp": [
+          "oklch(0.18 0.06 150)",
+          "oklch(0.28 0.09 150)",
+          "oklch(0.38 0.11 150)",
+          "oklch(0.448 0.119 151.328)",
+          "oklch(0.527 0.154 150.069)",
+          "oklch(0.627 0.194 149.214)",
+          "oklch(0.723 0.219 149.579)",
+          "oklch(0.871 0.15 154.449)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.141 0.005 285.823)",
+          "oklch(0.21 0.006 285.885)",
+          "oklch(0.274 0.006 286.033)",
+          "oklch(0.552 0.016 285.938)",
+          "oklch(0.705 0.015 286.067)",
+          "oklch(0.85 0.005 286)",
+          "oklch(0.92 0.004 286.32)",
+          "oklch(1 0 0)"
+        ]
+      },
+      "destructive": {
+        "role": "semantic",
+        "displayName": "Destructive Red",
+        "canonical": "oklch(0.577 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(0.25 0.12 27)",
+          "oklch(0.35 0.16 27)",
+          "oklch(0.45 0.2 27)",
+          "oklch(0.577 0.245 27.325)",
+          "oklch(0.65 0.22 25)",
+          "oklch(0.7 0.2 24)",
+          "oklch(0.704 0.191 22.216)",
+          "oklch(0.85 0.1 22)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "heading": { "displayName": "Title", "purpose": "Card titles and section headers." },
+      "body": { "displayName": "Body", "purpose": "Default UI text, form values, list rows." },
+      "label": { "displayName": "Label", "purpose": "Field labels, stat labels, badges." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "press-translate", "value": "translateY(1px)", "purpose": "Sole active-state feedback on buttons (active:translate-y-px)." },
+      { "name": "focus-ring", "value": "0 0 0 3px oklch(var(--ring) / 50%)", "purpose": "Shared focus-visible treatment across buttons and inputs." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Default call-to-action button (start workout, sign in, save).",
+      "html": "<button class=\"ds-btn-primary\">Start workout</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 2rem; padding: 0 0.625rem; gap: 0.375rem; border-radius: 0.45rem; border: 1px solid transparent; background: oklch(0.527 0.154 150.069); color: oklch(0.982 0.018 155.826); font-size: 0.875rem; font-weight: 500; font-family: 'Noto Sans Arabic Variable', 'Geist Variable', sans-serif; transition: background 0.15s, transform 0.1s; } .ds-btn-primary:hover { background: color-mix(in oklch, oklch(0.527 0.154 150.069) 80%, transparent); } .ds-btn-primary:focus-visible { outline: none; border-color: oklch(0.705 0.015 286.067); box-shadow: 0 0 0 3px oklch(0.705 0.015 286.067 / 50%); } .ds-btn-primary:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action button with a visible border.",
+      "html": "<button class=\"ds-btn-outline\">Cancel</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; height: 2rem; padding: 0 0.625rem; border-radius: 0.45rem; border: 1px solid oklch(0.92 0.004 286.32); background: oklch(1 0 0); color: oklch(0.141 0.005 285.823); font-size: 0.875rem; font-weight: 500; transition: background 0.15s; } .ds-btn-outline:hover { background: oklch(0.967 0.001 286.375); }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-default",
+      "description": "Default text input used across auth and program forms.",
+      "html": "<input class=\"ds-input\" placeholder=\"Username or email\" />",
+      "css": ".ds-input { width: 100%; height: 2rem; padding: 0.25rem 0.625rem; border-radius: 0.45rem; border: 1px solid oklch(0.92 0.004 286.32); background: transparent; color: oklch(0.141 0.005 285.823); font-size: 1rem; } .ds-input::placeholder { color: oklch(0.552 0.016 285.938); } .ds-input:focus-visible { outline: none; border-color: oklch(0.705 0.015 286.067); box-shadow: 0 0 0 3px oklch(0.705 0.015 286.067 / 50%); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card-default",
+      "description": "Standard content container (auth forms, program tiles, dashboard groups).",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-header\"><div class=\"ds-card-title\">Push Day A</div><div class=\"ds-card-desc\">6 exercises</div></div><div class=\"ds-card-content\">Body content</div></div>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 1rem; border-radius: 0.63rem; background: oklch(1 0 0); box-shadow: none; box-sizing: border-box; box-shadow: inset 0 0 0 1px oklch(0.141 0.005 285.823 / 10%); padding: 1rem 0; } .ds-card-header { display: flex; flex-direction: column; gap: 0.25rem; padding: 0 1rem; } .ds-card-title { font-size: 1rem; font-weight: 500; line-height: 1.375; } .ds-card-desc { font-size: 0.875rem; color: oklch(0.552 0.016 285.938); } .ds-card-content { padding: 0 1rem; font-size: 0.875rem; }"
+    },
+    {
+      "name": "Destructive Alert",
+      "kind": "custom",
+      "refersTo": "alert-destructive",
+      "description": "Inline error banner (login errors, API errors).",
+      "html": "<div class=\"ds-alert-destructive\">Invalid username or password.</div>",
+      "css": ".ds-alert-destructive { border-radius: 0.45rem; padding: 0.625rem 0.75rem; background: oklch(0.577 0.245 27.325 / 10%); color: oklch(0.577 0.245 27.325); font-size: 0.875rem; font-weight: 500; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Gym",
+    "overview": "InstaGym reads as a training log, not a media brand: neutral white and near-black surfaces, restrained typography, and exactly one accent color — Iron Green — spent sparingly on the actions that matter (start a workout, save a set, confirm success). The system inherits shadcn/ui's \"new-york\" defaults nearly unmodified, and that inheritance is the point: this is a competence-first tool a lifter trusts one-handed between sets, not a place doing visual persuasion. Nothing here shouts. The green shows up on primary actions and PR/positive-trend indicators; everything else stays neutral gray so the accent keeps its meaning.\n\nDensity is tight and touch targets stay compact (default control height 2rem/32px) — built for quick taps at arm's length, not generous marketing whitespace. Depth is conveyed by tone and a 1px ring, never by shadow. Full light/dark theming and RTL (Arabic) mirroring are core, not add-ons: every primitive in the ui-rtl component set already carries logical properties (ps-/pe- over pl-/pr-) and direction-aware rendering.",
+    "keyCharacteristics": [
+      "One accent (Iron Green), spent only on primary actions and positive signals — never decorative.",
+      "Flat surfaces, ring-based separation, no shadows anywhere.",
+      "Compact, restrained, precise controls — small tap targets, tight radii, minimal motion.",
+      "RTL and dark mode are structural, not skinned on top."
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "body": "Iron Green appears only on primary actions and positive signals. It never decorates headers, backgrounds, or non-interactive chrome — its rarity is what makes \"this button matters\" legible at a glance mid-set.", "section": "colors" },
+      { "name": "The One Stack Rule", "body": "English and Arabic never fork onto different type families — Noto Sans Arabic Variable leads the stack everywhere so language switching never changes the felt texture of the UI.", "section": "typography" },
+      { "name": "The No-Shadow Rule", "body": "Surfaces separate by a hairline ring and tone shift, never by box-shadow. A design that reaches for a drop shadow is reaching for the wrong tool in this system.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do build every screen from frontend/src/styles/base-nova/ui-rtl/* components (Card, Button, Field, Input, Alert, etc.) — this is the one normative visual system for the product.",
+      "Do spend Iron Green only on primary actions and positive signals (see The One Accent Rule).",
+      "Do use logical spacing utilities (ps-/pe-, text-start) so every screen mirrors correctly in Arabic/RTL without conditional code.",
+      "Do keep controls compact (32px default height) and feedback limited to the 1px press translate + ring focus — this system does not do bounce or scale animation."
+    ],
+    "donts": [
+      "Don't introduce box-shadow anywhere; depth comes from the ring + tonal contrast only.",
+      "Don't write raw/unstyled className strings (e.g. .btn, .card, .stat-tile, .page) as seen in DashboardPage.tsx, ProgramsPage.tsx, and WorkoutSessionPage.tsx — these predate the ui-rtl migration, have no matching stylesheet, and render unstyled. Treat them as a known migration gap to be rebuilt on ui-rtl, not as a second valid pattern.",
+      "Don't fork typography or spacing between the English and Arabic locales; one type stack and one logical-spacing model serve both.",
+      "Don't add a second accent color; the system is built around exactly one."
+    ]
+  }
+}

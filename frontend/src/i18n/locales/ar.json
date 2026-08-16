@@ -19,7 +19,11 @@
     "minutesShort": "{{count}} دقيقة",
     "hoursMinutesShort": "{{h}}س {{m}}د",
     "hoursShort": "{{h}}س",
-    "genericError": "حدث خطأ ما"
+    "genericError": "حدث خطأ ما",
+    "retry": "إعادة المحاولة",
+    "cancel": "إلغاء",
+    "volume": "الحجم",
+    "duration": "المدة"
   },
   "landing": {
     "badge": "تتبّع. ارفع. تقدّم.",
@@ -68,9 +72,17 @@
     "noWorkouts": "لا توجد تمارين منتهية بعد.",
     "workout": "تمرين",
     "setsCount": "{{count}} مجموعة",
+    "setsColumn": "المجموعات",
     "loadError": "فشل تحميل لوحة التحكم",
+    "loadErrorTitle": "تعذّر تحميل لوحة التحكم",
     "startError": "تعذّر بدء التمرين",
-    "discardError": "تعذّر إلغاء الجلسة"
+    "discardError": "تعذّر إلغاء الجلسة",
+    "discardConfirmTitle": "هل تريد إلغاء التمرين النشط؟",
+    "discardConfirmDescription": "ستفقد كل التقدّم غير المحفوظ في هذه الجلسة.",
+    "discardConfirmAction": "إلغاء التمرين",
+    "noProgramsTitle": "لا توجد برامج بعد",
+    "createProgram": "أنشئ برنامجًا",
+    "noWorkoutsTitle": "لا توجد تمارين بعد"
   },
   "programs": {
     "title": "البرامج",
@@ -93,7 +105,12 @@
     "loadError": "فشل تحميل البرامج",
     "addAtLeastOne": "أضف تمرينًا واحدًا على الأقل",
     "createError": "تعذّر إنشاء البرنامج",
-    "deleteError": "تعذّر حذف البرنامج"
+    "deleteError": "تعذّر حذف البرنامج",
+    "emptyTitle": "لا توجد برامج بعد",
+    "emptyDescription": "أنشئ برنامجًا لتبدأ في تخطيط تدريبك.",
+    "deleteConfirmTitle": "حذف \"{{name}}\"؟",
+    "deleteConfirmDescription": "لا يمكن التراجع عن هذا الإجراء.",
+    "deleteConfirmAction": "حذف البرنامج"
   },
   "workout": {
     "finishWorkout": "إنهاء التمرين",
@@ -107,10 +124,14 @@
     "selectExercise": "اختر تمرينًا…",
     "add": "إضافة",
     "workout": "تمرين",
+    "logged": "مسجّلة",
     "loadError": "فشل تحميل الجلسة",
+    "loadErrorTitle": "تعذّر تحميل هذا التمرين",
     "logError": "تعذّر تسجيل المجموعة",
     "addSetError": "تعذّر إضافة مجموعة",
-    "finishError": "تعذّر إنهاء التمرين"
+    "finishError": "تعذّر إنهاء التمرين",
+    "noExercisesTitle": "لا توجد تمارين بعد",
+    "noExercisesDescription": "أضف تمرينًا أدناه لبدء تسجيل المجموعات."
   },
   "result": {
     "workoutComplete": "اكتمل التمرين",
@@ -124,6 +145,13 @@
     "rpe": "معدل الجهد",
     "oneRm": "أقصى وزن (1RM)",
     "pr": "رقم قياسي",
-    "loadError": "فشل تحميل النتيجة"
+    "prWeight": "الوزن",
+    "prReps": "التكرارات",
+    "prOneRm": "أقصى وزن",
+    "prVolume": "الحجم",
+    "loadError": "فشل تحميل النتيجة",
+    "loadErrorTitle": "تعذّر تحميل هذه النتيجة",
+    "noSetsTitle": "لا توجد مجموعات مسجّلة",
+    "noSetsDescription": "تم إنهاء هذا التمرين دون تسجيل أي مجموعات."
   }
 }
