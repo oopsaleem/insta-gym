@@ -120,7 +120,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/85;
     }
   body {
     @apply bg-background text-foreground;
@@ -128,4 +128,22 @@
   html {
     @apply font-sans;
     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Dialog/drawer/dropdown enter-exit transforms and the skeleton pulse are
+     decorative; cut them to near-instant. The spinner keeps rotating (it is
+     the only signal that loading is in progress) and click/hover feedback
+     (color, translate-y-px, ring) stays, since neither is vestibular-triggering
+     and both preserve state the reduced-motion user still needs to see. */
+  .animate-in,
+  .animate-out,
+  .animate-pulse {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  html {
+    scroll-behavior: auto !important;
+  }
 }

@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LayoutDashboard, Dumbbell, User } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import { cn } from '@/lib/utils';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/styles/base-nova/ui-rtl/button';
@@ -80,11 +81,17 @@ export default function NavBar() {
             <Button
               key={tab.to}
               variant="ghost"
-              className="h-auto flex-1 flex-col gap-1 py-1.5"
+              className={cn('h-auto flex-1 flex-col gap-1 py-1.5', isActive && 'bg-secondary')}
               render={<Link to={tab.to} />}
             >
-              <tab.icon className={isActive ? 'text-primary' : 'text-muted-foreground'} />
-              <span className={isActive ? 'text-xs text-primary' : 'text-xs text-muted-foreground'}>
+              <tab.icon className={isActive ? 'text-primary dark:text-chart-3' : 'text-muted-foreground'} />
+              <span
+                className={
+                  isActive
+                    ? 'text-xs font-medium text-primary dark:text-chart-3'
+                    : 'text-xs text-muted-foreground'
+                }
+              >
                 {tab.label}
               </span>
             </Button>

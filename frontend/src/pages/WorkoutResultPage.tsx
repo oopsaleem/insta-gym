@@ -155,7 +155,10 @@ export default function WorkoutResultPage() {
                     <TableCell>
                       {set.prs.length > 0 ? (
                         <div className="flex flex-wrap items-center gap-1">
-                          <Trophy className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                          <Trophy
+                            className="size-3.5 shrink-0 text-primary dark:text-chart-3"
+                            aria-hidden="true"
+                          />
                           {set.prs.map((pr) => (
                             <Badge key={pr} variant="secondary">
                               {prLabel(pr, t)}

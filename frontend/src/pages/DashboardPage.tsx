@@ -124,6 +124,8 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <h1 className="cn-font-heading text-lg font-medium">{t('nav.dashboard')}</h1>
+
       {actionError && (
         <Alert variant="destructive">
           <AlertTitle>{actionError}</AlertTitle>

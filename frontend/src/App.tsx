@@ -1,16 +1,28 @@
+import { Suspense, lazy } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, ProtectedRoute, useAuth } from './auth/AuthContext';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import DashboardPage from './pages/DashboardPage';
-import ProgramsPage from './pages/ProgramsPage';
-import WorkoutSessionPage from './pages/WorkoutSessionPage';
-import WorkoutResultPage from './pages/WorkoutResultPage';
 import NavBar from './pages/NavBar';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { Skeleton } from '@/styles/base-nova/ui-rtl/skeleton';
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const ProgramsPage = lazy(() => import('./pages/ProgramsPage'));
+const WorkoutSessionPage = lazy(() => import('./pages/WorkoutSessionPage'));
+const WorkoutResultPage = lazy(() => import('./pages/WorkoutResultPage'));
+
+function RouteFallback() {
+  return (
+    <div className="flex flex-col gap-6">
+      <Skeleton className="h-9 w-full rounded-lg" />
+      <Skeleton className="h-48 w-full rounded-xl" />
+    </div>
+  );
+}
 
 function LoggedOutHeader() {
   const { t } = useTranslation();
@@ -34,36 +46,38 @@ function AppRoutes() {
         {user ? <NavBar /> : <LoggedOutHeader />}
         <main className="flex-1 pb-20 lg:pb-6">
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:p-6">
-            <Routes>
-              <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
-              <Route path="/register" element={user ? <Navigate to="/" replace /> : <RegisterPage />} />
-              <Route path="/" element={user ? <ProtectedRoute><DashboardPage /></ProtectedRoute> : <LandingPage />} />
-              <Route
-                path="/programs"
-                element={
-                  <ProtectedRoute>
-                    <ProgramsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/workout/:sessionId"
-                element={
-                  <ProtectedRoute>
-                    <WorkoutSessionPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/workout/:sessionId/result"
-                element={
-                  <ProtectedRoute>
-                    <WorkoutResultPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
+                <Route path="/register" element={user ? <Navigate to="/" replace /> : <RegisterPage />} />
+                <Route path="/" element={user ? <ProtectedRoute><DashboardPage /></ProtectedRoute> : <LandingPage />} />
+                <Route
+                  path="/programs"
+                  element={
+                    <ProtectedRoute>
+                      <ProgramsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/workout/:sessionId"
+                  element={
+                    <ProtectedRoute>
+                      <WorkoutSessionPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/workout/:sessionId/result"
+                  element={
+                    <ProtectedRoute>
+                      <WorkoutResultPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
           </div>
         </main>
         <div className="hidden p-4 text-center font-mono text-xs text-muted-foreground lg:block">
