@@ -39,10 +39,11 @@ export default function RegisterPage() {
   }
 
   return (
+    <div className="flex flex-1 items-center justify-center py-10">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>
-            Insta<span className="accent">Gym</span>
+            Insta<span className="text-primary dark:text-chart-3">Gym</span>
           </CardTitle>
           <CardDescription>{t('auth.createSubtitle')}</CardDescription>
         </CardHeader>
@@ -116,5 +117,6 @@ export default function RegisterPage() {
           </form>
         </CardContent>
       </Card>
+    </div>
   );
 }

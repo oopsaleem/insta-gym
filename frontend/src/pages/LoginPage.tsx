@@ -33,10 +33,11 @@ export default function LoginPage() {
   }
 
   return (
+    <div className="flex flex-1 items-center justify-center py-10">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>
-            Insta<span className="accent">Gym</span>
+            Insta<span className="text-primary dark:text-chart-3">Gym</span>
           </CardTitle>
           <CardDescription>{t('auth.signInSubtitle')}</CardDescription>
         </CardHeader>
@@ -85,5 +86,6 @@ export default function LoginPage() {
           </form>
         </CardContent>
       </Card>
+    </div>
   );
 }

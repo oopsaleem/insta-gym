@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, ProtectedRoute, useAuth } from './auth/AuthContext';
 import LandingPage from './pages/LandingPage';
@@ -8,6 +9,21 @@ import ProgramsPage from './pages/ProgramsPage';
 import WorkoutSessionPage from './pages/WorkoutSessionPage';
 import WorkoutResultPage from './pages/WorkoutResultPage';
 import NavBar from './pages/NavBar';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+
+function LoggedOutHeader() {
+  const { t } = useTranslation();
+  return (
+    <header className="flex w-full items-center justify-between gap-2 border-b border-border px-4 py-3">
+      <span className="cn-font-heading text-sm font-medium">{t('app.name')}</span>
+      <div className="flex items-center gap-2">
+        <ThemeToggle />
+        <LanguageSwitcher />
+      </div>
+    </header>
+  );
+}
 
 function AppRoutes() {
   const { user } = useAuth();
@@ -15,7 +31,7 @@ function AppRoutes() {
   return (
     <>
       <div className="flex min-h-screen flex-col">
-        {user && <NavBar />}
+        {user ? <NavBar /> : <LoggedOutHeader />}
         <main className="flex-1 pb-20 lg:pb-6">
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:p-6">
             <Routes>

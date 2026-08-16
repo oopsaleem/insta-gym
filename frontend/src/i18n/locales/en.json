@@ -27,14 +27,14 @@
   },
   "landing": {
     "badge": "Track. Lift. Progress.",
-    "subtitle": "Plan your training programs, log every set, and watch your strength grow — all in one place.",
+    "subtitle": "Build a program, start a session, and log every set live — autofilled from your last workout, with PRs flagged the moment you hit one.",
     "getStarted": "Get started",
     "feature1Title": "Custom programs",
     "feature1Description": "Build programs with the exercises, sets, and reps that fit your goals.",
     "feature2Title": "Track progress",
     "feature2Description": "See your weekly volume and personal records trend over time.",
-    "feature3Title": "Log workouts",
-    "feature3Description": "Record every set as you train and review your history anytime."
+    "feature3Title": "Log sets live",
+    "feature3Description": "Start a session from your program, log each set as you go, and get autofill plus a PR flag the moment you beat one."
   },
   "auth": {
     "signInSubtitle": "Sign in to your account",

@@ -20,7 +20,7 @@ export default function LandingPage() {
       <section className="flex flex-col items-center gap-4 text-center">
         <Badge variant="secondary">{t('landing.badge')}</Badge>
         <h1 className="text-3xl font-semibold leading-tight sm:text-5xl">
-          Insta<span className="accent">Gym</span>
+          Insta<span className="text-primary dark:text-chart-3">Gym</span>
         </h1>
         <p className="max-w-md text-sm text-muted-foreground sm:max-w-lg sm:text-base">
           {t('landing.subtitle')}
@@ -41,7 +41,7 @@ export default function LandingPage() {
         {features.map((feature) => (
           <Card key={feature.title}>
             <CardHeader>
-              <feature.icon className="size-6 text-primary" />
+              <feature.icon className="size-6 text-primary dark:text-chart-3" />
               <CardTitle>{feature.title}</CardTitle>
               <CardDescription>{feature.description}</CardDescription>
             </CardHeader>
