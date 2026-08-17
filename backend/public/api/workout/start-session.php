@@ -9,6 +9,7 @@ require_csrf();
 $uid  = current_user()['id'];
 $body = json_body();
 $pid  = (int) ($body['program_id'] ?? 0);
+$dayId = isset($body['program_day_id']) && $body['program_day_id'] !== '' ? (int) $body['program_day_id'] : null;
 if (!$pid) {
     json_error('workout.missing_program_id', 400);
 }
@@ -23,23 +24,52 @@ if ($activeSession) {
     json_error('workout.active_session_exists', 409, ['session_id' => (int) $activeSession]);
 }
 
-// Verify ownership.
-$prog = $db->prepare('SELECT id, name FROM programs WHERE id = ? AND user_id = ?');
+// Verify accessibility: a professional (gallery) program, or one owned by this user.
+$prog = $db->prepare('SELECT id, name FROM programs WHERE id = ? AND (is_professional = 1 OR user_id = ?)');
 $prog->execute([$pid, $uid]);
 $program = $prog->fetch();
 if (!$program) {
     json_error('programs.not_found', 404);
 }
 
+$dayStmt = $db->prepare('SELECT id, name FROM program_days WHERE program_id = ? ORDER BY day_index');
+$dayStmt->execute([$pid]);
+$days = $dayStmt->fetchAll();
+if (!$days) {
+    json_error('workout.program_has_no_days', 422);
+}
+
+if ($dayId) {
+    $day = null;
+    foreach ($days as $d) {
+        if ((int) $d['id'] === $dayId) {
+            $day = $d;
+            break;
+        }
+    }
+    if (!$day) {
+        json_error('workout.day_not_found', 404);
+    }
+} elseif (count($days) === 1) {
+    $day = $days[0];
+} else {
+    json_error('workout.day_required', 422);
+}
+
 $peStmt = $db->prepare(
-    'SELECT pe.id, pe.exercise_id, pe.sort_order, pe.target_sets,
-            pe.target_reps, pe.target_weight_kg, pe.rest_time_sec
+    'SELECT pe.id, pe.exercise_id, pe.sort_order, pe.rest_sec, e.logging_mode
      FROM program_exercises pe
-     WHERE pe.program_id = ?
+     JOIN exercises e ON e.id = pe.exercise_id
+     WHERE pe.program_day_id = ?
      ORDER BY pe.sort_order'
 );
-$peStmt->execute([$pid]);
+$peStmt->execute([$day['id']]);
 $peList = $peStmt->fetchAll();
+
+$setSpecStmt = $db->prepare(
+    'SELECT set_index, repeat_count, target_value, target_weight_kg
+     FROM program_exercise_sets WHERE program_exercise_id = ? ORDER BY set_index'
+);
 
 ensure_user_settings($db, $uid);
 $setStmt = $db->prepare('SELECT * FROM user_settings WHERE user_id = ?');
@@ -49,9 +79,9 @@ $settings = $setStmt->fetch() ?: ['autofill_exercises' => 1];
 $db->beginTransaction();
 try {
     $db->prepare(
-        'INSERT INTO workout_sessions (user_id, program_id, title, session_date, started_at)
-         VALUES (?, ?, ?, CURDATE(), NOW())'
-    )->execute([$uid, $pid, $program['name']]);
+        'INSERT INTO workout_sessions (user_id, program_id, program_day_id, title, session_date, started_at)
+         VALUES (?, ?, ?, ?, CURDATE(), NOW())'
+    )->execute([$uid, $pid, $day['id'], $day['name'] ? "{$program['name']} — {$day['name']}" : $program['name']]);
     $sid = (int) $db->lastInsertId();
 
     $lastSessStmt = $db->prepare(
@@ -63,7 +93,7 @@ try {
          LIMIT 1'
     );
     $prevSetStmt = $db->prepare(
-        'SELECT set_number, is_warmup, weight_kg, reps, rest_time_sec
+        'SELECT set_number, is_warmup, weight_kg, reps, duration_sec, rest_time_sec
          FROM workout_sets
          WHERE session_id = ? AND exercise_id = ? AND is_logged = 1
          ORDER BY is_warmup DESC, set_number ASC'
@@ -71,8 +101,8 @@ try {
     $insSet = $db->prepare(
         'INSERT INTO workout_sets
          (session_id, program_exercise_id, exercise_id, set_number, is_warmup, is_logged,
-          weight_kg, reps, rest_time_sec)
-         VALUES (?,?,?,?,?,0,?,?,?)'
+          weight_kg, reps, duration_sec, rest_time_sec)
+         VALUES (?,?,?,?,?,0,?,?,?,?)'
     );
 
     foreach ($peList as $pe) {
@@ -86,24 +116,37 @@ try {
             }
         }
 
-        $numSets = max(1, (int) $pe['target_sets']);
-
         if ($prevSets) {
             foreach ($prevSets as $ps) {
                 $insSet->execute([
                     $sid, $pe['id'], $pe['exercise_id'],
                     $ps['set_number'], $ps['is_warmup'],
-                    $ps['weight_kg'], $ps['reps'],
-                    $ps['rest_time_sec'] ?? $pe['rest_time_sec'],
+                    $ps['weight_kg'], $ps['reps'], $ps['duration_sec'],
+                    $ps['rest_time_sec'] ?? $pe['rest_sec'],
                 ]);
             }
-        } else {
-            for ($i = 1; $i <= $numSets; $i++) {
+            continue;
+        }
+
+        $setSpecStmt->execute([$pe['id']]);
+        $specs = $setSpecStmt->fetchAll();
+        if (!$specs) {
+            // No template sets defined (ad-hoc custom exercise) — seed a single blank set.
+            $insSet->execute([$sid, $pe['id'], $pe['exercise_id'], 1, 0, null, null, null, $pe['rest_sec']]);
+            continue;
+        }
+
+        $setNumber = 1;
+        foreach ($specs as $spec) {
+            $repeat = max(1, (int) $spec['repeat_count']);
+            for ($i = 0; $i < $repeat; $i++) {
+                $reps     = $pe['logging_mode'] === 'reps' ? $spec['target_value'] : null;
+                $duration = $pe['logging_mode'] === 'duration' ? $spec['target_value'] : null;
                 $insSet->execute([
                     $sid, $pe['id'], $pe['exercise_id'],
-                    $i, 0,
-                    $pe['target_weight_kg'], $pe['target_reps'],
-                    $pe['rest_time_sec'],
+                    $setNumber++, 0,
+                    $spec['target_weight_kg'], $reps, $duration,
+                    $pe['rest_sec'],
                 ]);
             }
         }

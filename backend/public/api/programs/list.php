@@ -10,11 +10,12 @@ $db  = getDB();
 
 $stmt = $db->prepare(
     'SELECT p.id, p.name, p.description, p.created_at, p.updated_at,
-            COUNT(pe.id) AS exercise_count
+            (SELECT COUNT(*) FROM program_days pd WHERE pd.program_id = p.id) AS day_count,
+            (SELECT COUNT(*) FROM program_exercises pe
+             JOIN program_days pd2 ON pd2.id = pe.program_day_id
+             WHERE pd2.program_id = p.id) AS exercise_count
      FROM programs p
-     LEFT JOIN program_exercises pe ON pe.program_id = p.id
-     WHERE p.user_id = ?
-     GROUP BY p.id
+     WHERE p.user_id = ? AND p.is_professional = 0
      ORDER BY p.updated_at DESC'
 );
 $stmt->execute([$uid]);

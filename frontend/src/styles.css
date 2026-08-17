@@ -130,6 +130,18 @@
     }
 }
 
+/* Horizontally-scrolling card rows (Explore gallery collections): fade the
+   trailing edge so a card cut off mid-width reads as "more to scroll", not
+   as a broken layout. Direction-aware since flex row start flips under RTL. */
+.scroll-fade-x {
+  mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent 100%);
+}
+[dir='rtl'] .scroll-fade-x {
+  mask-image: linear-gradient(to left, black calc(100% - 2.5rem), transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, black calc(100% - 2.5rem), transparent 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Dialog/drawer/dropdown enter-exit transforms and the skeleton pulse are
      decorative; cut them to near-instant. The spinner keeps rotating (it is

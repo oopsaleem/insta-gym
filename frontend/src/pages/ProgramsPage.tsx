@@ -1,47 +1,36 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Dumbbell, Plus, Trash2, X } from 'lucide-react';
-import { apiFetch, ApiError } from '../api/client';
+import { apiFetch, exerciseImageUrl, ApiError } from '../api/client';
 import type { Exercise, Program } from '../api/types';
 import { Button } from '@/styles/base-nova/ui-rtl/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/styles/base-nova/ui-rtl/card';
 import { Field, FieldGroup, FieldLabel } from '@/styles/base-nova/ui-rtl/field';
 import { Input } from '@/styles/base-nova/ui-rtl/input';
 import { Textarea } from '@/styles/base-nova/ui-rtl/textarea';
-import { NativeSelect, NativeSelectOption } from '@/styles/base-nova/ui-rtl/native-select';
 import { Badge } from '@/styles/base-nova/ui-rtl/badge';
 import { Alert, AlertTitle } from '@/styles/base-nova/ui-rtl/alert';
 import { Skeleton } from '@/styles/base-nova/ui-rtl/skeleton';
 import { Spinner } from '@/styles/base-nova/ui-rtl/spinner';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/styles/base-nova/ui-rtl/empty';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/styles/base-nova/ui-rtl/table';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/styles/base-nova/ui-rtl/alert-dialog';
 
 interface DraftExercise {
-  exercise_id: string;
+  exercise: Exercise;
   target_sets: number;
-  target_reps: number | '';
+  target_value: number | '';
   target_weight_kg: number | '';
 }
 
 export default function ProgramsPage() {
   const { t } = useTranslation();
   const [programs, setPrograms] = useState<Program[] | null>(null);
-  const [exercises, setExercises] = useState<Exercise[]>([]);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [draft, setDraft] = useState<DraftExercise[]>([]);
-  const [pickerExerciseId, setPickerExerciseId] = useState('');
+  const [search, setSearch] = useState('');
+  const [searchResults, setSearchResults] = useState<Exercise[]>([]);
   const [loadError, setLoadError] = useState('');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -59,24 +48,34 @@ export default function ProgramsPage() {
 
   useEffect(() => {
     loadPrograms();
-    apiFetch<{ exercises: Exercise[] }>('exercises/list.php')
-      .then((res) => setExercises(res.exercises))
-      .catch(() => {});
   }, [loadPrograms]);
 
-  function addExerciseToDraft() {
-    if (!pickerExerciseId) return;
-    if (draft.some((d) => d.exercise_id === pickerExerciseId)) return;
-    setDraft([...draft, { exercise_id: pickerExerciseId, target_sets: 3, target_reps: '', target_weight_kg: '' }]);
-    setPickerExerciseId('');
+  useEffect(() => {
+    if (search.trim() === '') {
+      setSearchResults([]);
+      return;
+    }
+    const id = window.setTimeout(() => {
+      apiFetch<{ exercises: Exercise[] }>('exercises/list.php', { query: { q: search, limit: 8 } })
+        .then((res) => setSearchResults(res.exercises))
+        .catch(() => {});
+    }, 250);
+    return () => window.clearTimeout(id);
+  }, [search]);
+
+  function addExerciseToDraft(exercise: Exercise) {
+    if (draft.some((d) => d.exercise.id === exercise.id)) return;
+    setDraft([...draft, { exercise, target_sets: 3, target_value: exercise.logging_mode === 'duration' ? 30 : 10, target_weight_kg: '' }]);
+    setSearch('');
+    setSearchResults([]);
   }
 
-  function updateDraft(id: string, patch: Partial<DraftExercise>) {
-    setDraft(draft.map((d) => (d.exercise_id === id ? { ...d, ...patch } : d)));
+  function updateDraft(id: number, patch: Partial<DraftExercise>) {
+    setDraft(draft.map((d) => (d.exercise.id === id ? { ...d, ...patch } : d)));
   }
 
-  function removeDraft(id: string) {
-    setDraft(draft.filter((d) => d.exercise_id !== id));
+  function removeDraft(id: number) {
+    setDraft(draft.filter((d) => d.exercise.id !== id));
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -93,12 +92,16 @@ export default function ProgramsPage() {
         body: {
           name,
           description,
-          exercises: draft.map((d) => ({
-            exercise_id: d.exercise_id,
-            target_sets: d.target_sets,
-            target_reps: d.target_reps === '' ? null : d.target_reps,
-            target_weight_kg: d.target_weight_kg === '' ? null : d.target_weight_kg,
-          })),
+          days: [
+            {
+              exercises: draft.map((d) => ({
+                exercise_id: d.exercise.id,
+                target_sets: d.target_sets,
+                target_value: d.target_value === '' ? null : d.target_value,
+                target_weight_kg: d.target_weight_kg === '' ? null : d.target_weight_kg,
+              })),
+            },
+          ],
         },
       });
       setName('');
@@ -111,20 +114,6 @@ export default function ProgramsPage() {
     } finally {
       setSubmitting(false);
     }
-  }
-
-  async function deleteProgram(id: number) {
-    setLoadError('');
-    try {
-      await apiFetch('programs/delete.php', { method: 'DELETE', body: { id } });
-      await loadPrograms();
-    } catch (err) {
-      setLoadError(err instanceof ApiError ? err.message : t('programs.deleteError'));
-    }
-  }
-
-  function exerciseName(id: string): string {
-    return exercises.find((e) => e.id === id)?.name || id;
   }
 
   return (
@@ -168,46 +157,42 @@ export default function ProgramsPage() {
 
                 <Field>
                   <FieldLabel htmlFor="prog-name">{t('programs.name')}</FieldLabel>
-                  <Input
-                    id="prog-name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                    maxLength={120}
-                  />
+                  <Input id="prog-name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={160} />
                 </Field>
 
                 <Field>
                   <FieldLabel htmlFor="prog-desc">{t('programs.description')}</FieldLabel>
-                  <Textarea
-                    id="prog-desc"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    maxLength={500}
-                  />
+                  <Textarea id="prog-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} />
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="ex-picker">{t('programs.addExercise')}</FieldLabel>
-                  <div className="flex gap-2">
-                    <NativeSelect
-                      id="ex-picker"
-                      className="flex-1"
-                      value={pickerExerciseId}
-                      onChange={(e) => setPickerExerciseId(e.target.value)}
-                      disabled={exercises.length === 0}
-                    >
-                      <NativeSelectOption value="">{t('programs.selectExercise')}</NativeSelectOption>
-                      {exercises.map((ex) => (
-                        <NativeSelectOption key={ex.id} value={ex.id}>
-                          {ex.name} ({ex.body_part})
-                        </NativeSelectOption>
+                  <FieldLabel htmlFor="ex-search">{t('programs.addExercise')}</FieldLabel>
+                  <Input
+                    id="ex-search"
+                    placeholder={t('exercises.searchPlaceholder')}
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                  {searchResults.length > 0 && (
+                    <div className="flex flex-col overflow-hidden rounded-lg ring-1 ring-border">
+                      {searchResults.map((ex) => (
+                        <button
+                          key={ex.id}
+                          type="button"
+                          onClick={() => addExerciseToDraft(ex)}
+                          className="flex items-center gap-2 px-2.5 py-2 text-start text-sm hover:bg-muted"
+                        >
+                          <span className="size-8 shrink-0 overflow-hidden rounded-md bg-muted">
+                            {ex.thumbnail && (
+                              <img src={exerciseImageUrl(ex.thumbnail)} alt="" className="h-full w-full object-cover" />
+                            )}
+                          </span>
+                          <span className="flex-1 truncate">{ex.name}</span>
+                          <span className="shrink-0 text-xs text-muted-foreground">{ex.muscle_name}</span>
+                        </button>
                       ))}
-                    </NativeSelect>
-                    <Button type="button" variant="outline" onClick={addExerciseToDraft} disabled={!pickerExerciseId}>
-                      {t('programs.add')}
-                    </Button>
-                  </div>
+                    </div>
+                  )}
                 </Field>
 
                 {draft.length > 0 && (
@@ -217,16 +202,16 @@ export default function ProgramsPage() {
                         <TableRow>
                           <TableHead>{t('programs.exercise')}</TableHead>
                           <TableHead>{t('programs.sets')}</TableHead>
-                          <TableHead>{t('programs.reps')}</TableHead>
+                          <TableHead>{t('programDetail.reps')}</TableHead>
                           <TableHead>{t('programs.weightKg')}</TableHead>
                           <TableHead />
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {draft.map((d) => (
-                          <TableRow key={d.exercise_id}>
+                          <TableRow key={d.exercise.id}>
                             <TableCell className="max-w-32 truncate whitespace-normal font-medium">
-                              {exerciseName(d.exercise_id)}
+                              {d.exercise.name}
                             </TableCell>
                             <TableCell>
                               <Input
@@ -235,9 +220,7 @@ export default function ProgramsPage() {
                                 min={1}
                                 className="w-16"
                                 value={d.target_sets}
-                                onChange={(e) =>
-                                  updateDraft(d.exercise_id, { target_sets: Number(e.target.value) })
-                                }
+                                onChange={(e) => updateDraft(d.exercise.id, { target_sets: Number(e.target.value) })}
                               />
                             </TableCell>
                             <TableCell>
@@ -246,28 +229,32 @@ export default function ProgramsPage() {
                                 inputMode="numeric"
                                 min={1}
                                 className="w-16"
-                                value={d.target_reps}
+                                value={d.target_value}
                                 onChange={(e) =>
-                                  updateDraft(d.exercise_id, {
-                                    target_reps: e.target.value === '' ? '' : Number(e.target.value),
+                                  updateDraft(d.exercise.id, {
+                                    target_value: e.target.value === '' ? '' : Number(e.target.value),
                                   })
                                 }
                               />
                             </TableCell>
                             <TableCell>
-                              <Input
-                                type="number"
-                                inputMode="decimal"
-                                min={0}
-                                step="0.5"
-                                className="w-20"
-                                value={d.target_weight_kg}
-                                onChange={(e) =>
-                                  updateDraft(d.exercise_id, {
-                                    target_weight_kg: e.target.value === '' ? '' : Number(e.target.value),
-                                  })
-                                }
-                              />
+                              {d.exercise.logging_mode === 'reps' ? (
+                                <Input
+                                  type="number"
+                                  inputMode="decimal"
+                                  min={0}
+                                  step="0.5"
+                                  className="w-20"
+                                  value={d.target_weight_kg}
+                                  onChange={(e) =>
+                                    updateDraft(d.exercise.id, {
+                                      target_weight_kg: e.target.value === '' ? '' : Number(e.target.value),
+                                    })
+                                  }
+                                />
+                              ) : (
+                                <span className="text-muted-foreground">{t('common.dash')}</span>
+                              )}
                             </TableCell>
                             <TableCell>
                               <Button
@@ -275,7 +262,7 @@ export default function ProgramsPage() {
                                 variant="ghost"
                                 size="icon-sm"
                                 aria-label={t('programs.remove')}
-                                onClick={() => removeDraft(d.exercise_id)}
+                                onClick={() => removeDraft(d.exercise.id)}
                               >
                                 <Trash2 />
                               </Button>
@@ -319,35 +306,20 @@ export default function ProgramsPage() {
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {programs.map((p) => (
-            <Card key={p.id}>
-              <CardHeader>
-                <CardTitle className="truncate">{p.name}</CardTitle>
-                {p.description && <CardDescription className="line-clamp-2">{p.description}</CardDescription>}
-              </CardHeader>
-              <CardContent>
-                <Badge variant="secondary">{t('programs.exercisesCount', { count: p.exercise_count })}</Badge>
-              </CardContent>
-              <CardFooter>
-                <AlertDialog>
-                  <AlertDialogTrigger render={<Button variant="ghost" className="w-full" />}>
-                    <Trash2 data-icon="inline-start" />
-                    {t('programs.delete')}
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>{t('programs.deleteConfirmTitle', { name: p.name })}</AlertDialogTitle>
-                      <AlertDialogDescription>{t('programs.deleteConfirmDescription')}</AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                      <AlertDialogAction variant="destructive" onClick={() => deleteProgram(p.id)}>
-                        {t('programs.deleteConfirmAction')}
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </CardFooter>
-            </Card>
+            <Link key={p.id} to={`/programs/${p.id}`} className="block">
+              <Card className="h-full">
+                <CardHeader>
+                  <CardTitle className="truncate">{p.name}</CardTitle>
+                  {p.description && <CardDescription className="line-clamp-2">{p.description}</CardDescription>}
+                </CardHeader>
+                <CardContent>
+                  <Badge variant="secondary">{t('programs.exercisesCount', { count: p.exercise_count })}</Badge>
+                </CardContent>
+                <CardFooter className="pb-4">
+                  <span className="text-xs text-muted-foreground">{t('programDetail.viewProgram')}</span>
+                </CardFooter>
+              </Card>
+            </Link>
           ))}
         </div>
       )}

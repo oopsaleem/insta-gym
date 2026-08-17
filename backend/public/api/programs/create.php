@@ -11,52 +11,86 @@ $body = json_body();
 
 $name        = trim((string) ($body['name'] ?? ''));
 $description = trim((string) ($body['description'] ?? ''));
-$exercises   = is_array($body['exercises'] ?? null) ? $body['exercises'] : [];
+$days        = is_array($body['days'] ?? null) ? $body['days'] : [];
 
-if ($name === '' || strlen($name) > 120) {
+if ($name === '' || strlen($name) > 160) {
     json_error('programs.name_required', 422, ['field' => 'name']);
 }
-if (empty($exercises)) {
+
+// Normalize + validate: at least one day with at least one exercise.
+$hasExercise = false;
+foreach ($days as $day) {
+    if (!empty($day['exercises']) && is_array($day['exercises'])) {
+        $hasExercise = true;
+        break;
+    }
+}
+if (!$hasExercise) {
     json_error('programs.exercises_required', 422, ['field' => 'exercises']);
 }
 
 $db = getDB();
 $db->beginTransaction();
 try {
-    $db->prepare('INSERT INTO programs (user_id, name, description) VALUES (?, ?, ?)')
-       ->execute([$uid, $name, $description ?: null]);
+    $db->prepare(
+        'INSERT INTO programs (user_id, collection_id, name, description, is_professional)
+         VALUES (?, NULL, ?, ?, 0)'
+    )->execute([$uid, $name, $description ?: null]);
     $programId = (int) $db->lastInsertId();
 
-    $insertPe = $db->prepare(
-        'INSERT INTO program_exercises
-         (program_id, exercise_id, sort_order, target_sets, target_reps, target_weight_kg, rest_time_sec, notes)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    $insDay = $db->prepare('INSERT INTO program_days (program_id, day_index, name, note) VALUES (?,?,?,?)');
+    $insPe  = $db->prepare(
+        'INSERT INTO program_exercises (program_day_id, exercise_id, sort_order, rest_sec, notes)
+         VALUES (?,?,?,?,?)'
     );
+    $insSet = $db->prepare(
+        'INSERT INTO program_exercise_sets (program_exercise_id, set_index, repeat_count, target_value, target_weight_kg)
+         VALUES (?,?,?,?,?)'
+    );
+    $checkEx = $db->prepare('SELECT id FROM exercises WHERE id = ?');
 
-    $order = 0;
-    foreach ($exercises as $ex) {
-        $exerciseId = (string) ($ex['exercise_id'] ?? '');
-        if ($exerciseId === '') {
+    $dayIndex = 0;
+    foreach ($days as $day) {
+        $exercises = is_array($day['exercises'] ?? null) ? $day['exercises'] : [];
+        if (!$exercises) {
             continue;
         }
-        $targetSets   = isset($ex['target_sets']) ? max(1, (int) $ex['target_sets']) : 3;
-        $targetReps   = isset($ex['target_reps']) && $ex['target_reps'] !== '' ? (int) $ex['target_reps'] : null;
-        $targetWeight = isset($ex['target_weight_kg']) && $ex['target_weight_kg'] !== '' ? (float) $ex['target_weight_kg'] : null;
-        $restSec      = isset($ex['rest_time_sec']) && $ex['rest_time_sec'] !== '' ? (int) $ex['rest_time_sec'] : 120;
-        $notes        = isset($ex['notes']) ? trim((string) $ex['notes']) : null;
 
-        $insertPe->execute([
-            $programId, $exerciseId, $order++, $targetSets, $targetReps, $targetWeight, $restSec, $notes ?: null,
-        ]);
+        $dayName = isset($day['name']) ? trim((string) $day['name']) : '';
+        $dayNote = isset($day['note']) ? trim((string) $day['note']) : '';
+        $insDay->execute([$programId, $dayIndex, $dayName !== '' ? $dayName : null, $dayNote !== '' ? $dayNote : null]);
+        $dayId = (int) $db->lastInsertId();
+        $dayIndex++;
+
+        $order = 0;
+        foreach ($exercises as $ex) {
+            $exerciseId = (int) ($ex['exercise_id'] ?? 0);
+            if (!$exerciseId) {
+                continue;
+            }
+            $checkEx->execute([$exerciseId]);
+            if (!$checkEx->fetchColumn()) {
+                continue;
+            }
+
+            $restSec = isset($ex['rest_sec']) && $ex['rest_sec'] !== '' ? (int) $ex['rest_sec'] : 60;
+            $notes   = isset($ex['notes']) ? trim((string) $ex['notes']) : null;
+
+            $insPe->execute([$dayId, $exerciseId, $order++, $restSec, $notes ?: null]);
+            $peId = (int) $db->lastInsertId();
+
+            $targetSets   = isset($ex['target_sets']) ? max(1, (int) $ex['target_sets']) : 3;
+            $targetValue  = isset($ex['target_value']) && $ex['target_value'] !== '' ? (int) $ex['target_value'] : null;
+            $targetWeight = isset($ex['target_weight_kg']) && $ex['target_weight_kg'] !== '' ? (float) $ex['target_weight_kg'] : null;
+
+            $insSet->execute([$peId, 0, $targetSets, $targetValue, $targetWeight]);
+        }
     }
 
     $db->commit();
     json_response(['id' => $programId], 201);
 } catch (PDOException $e) {
     $db->rollBack();
-    if ($e->getCode() === '23000') {
-        json_error('programs.exercises_invalid', 422);
-    }
     error_log('programs/create.php: ' . $e->getMessage());
     json_error('programs.create_failed', 500);
 }

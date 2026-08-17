@@ -9,14 +9,97 @@ export interface MeResponse {
   csrf_token: string;
 }
 
-export interface Exercise {
-  id: string;
+export type LoggingMode = 'reps' | 'duration';
+
+export interface Muscle {
+  id: number;
   name: string;
-  body_part: string | null;
-  weight_type: string;
-  category_id: number;
-  category_name: string;
+  slug: string;
+  hidden: boolean | number;
 }
+
+export interface Equipment {
+  id: number;
+  name: string;
+}
+
+export interface Exercise {
+  id: number;
+  name: string;
+  slug: string;
+  muscle_id: number;
+  muscle_name: string;
+  exercise_type: number;
+  logging_mode: LoggingMode;
+  gym_required: boolean | number;
+  two_sides: boolean | number;
+  thumbnail: string | null;
+}
+
+export interface ExerciseAlternative {
+  id: number;
+  name: string;
+  logging_mode: LoggingMode;
+  thumbnail: string | null;
+  score: number;
+}
+
+export interface ExerciseDetail {
+  id: number;
+  name: string;
+  slug: string;
+  muscle_id: number;
+  muscle_name: string;
+  exercise_type: number;
+  logging_mode: LoggingMode;
+  experience: number;
+  gym_required: boolean | number;
+  two_sides: boolean | number;
+  is_stretch: boolean | number;
+  instructions: string | null;
+  images: string[];
+  equipment: Equipment[];
+  alternatives: ExerciseAlternative[];
+}
+
+export interface ExerciseListResponse {
+  exercises: Exercise[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+// ── Explore / gallery ────────────────────────────────────────────────
+
+export interface GalleryProgram {
+  id: number;
+  name: string;
+  description: string | null;
+  experience: number | null;
+  avg_duration_min: number | null;
+  times_per_week: number | null;
+  color: number | null;
+  sort_order: number;
+  day_count: number;
+  exercise_count: number;
+}
+
+export interface ProgramCollection {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  is_sport: boolean | number;
+  sort_order: number;
+  programs: GalleryProgram[];
+}
+
+export interface ExploreResponse {
+  collections: ProgramCollection[];
+  sports: ProgramCollection[];
+}
+
+// ── Programs ──────────────────────────────────────────────────────────
 
 export interface Program {
   id: number;
@@ -24,26 +107,56 @@ export interface Program {
   description: string | null;
   created_at: string;
   updated_at: string;
+  day_count: number;
   exercise_count: number;
+}
+
+export interface ProgramExerciseSet {
+  set_index: number;
+  repeat_count: number;
+  target_value: number | null;
+  target_weight_kg: number | null;
 }
 
 export interface ProgramExercise {
   id: number;
-  exercise_id: string;
+  exercise_id: number;
   sort_order: number;
-  target_sets: number;
-  target_reps: number | null;
-  target_weight_kg: number | null;
-  rest_time_sec: number | null;
+  rest_sec: number;
   notes: string | null;
   exercise_name: string;
-  body_part: string | null;
-  weight_type: string;
+  logging_mode: LoggingMode;
+  muscle_id: number;
+  muscle_name: string;
+  thumbnail: string | null;
+  sets: ProgramExerciseSet[];
 }
 
-export interface ProgramDetail extends Program {
+export interface ProgramDay {
+  id: number;
+  day_index: number;
+  name: string | null;
+  note: string | null;
   exercises: ProgramExercise[];
 }
+
+export interface ProgramDetail {
+  id: number;
+  name: string;
+  description: string | null;
+  experience: number | null;
+  avg_duration_min: number | null;
+  times_per_week: number | null;
+  color: number | null;
+  is_professional: boolean | number;
+  collection_id: number | null;
+  collection_name: string | null;
+  created_at: string;
+  updated_at: string;
+  days: ProgramDay[];
+}
+
+// ── Workout session ──────────────────────────────────────────────────
 
 export interface WorkoutSet {
   id: number;
@@ -52,6 +165,7 @@ export interface WorkoutSet {
   is_logged: boolean;
   weight_kg: number | null;
   reps: number | null;
+  duration_sec: number | null;
   rpe: number | null;
   one_rm: number | null;
   volume: number | null;
@@ -60,10 +174,11 @@ export interface WorkoutSet {
 }
 
 export interface SessionExerciseGroup {
-  exercise_id: string;
+  exercise_id: number;
   exercise_name: string;
-  body_part: string | null;
-  weight_type: string;
+  logging_mode: LoggingMode;
+  two_sides: boolean;
+  muscle_name: string;
   sets: WorkoutSet[];
 }
 
@@ -75,6 +190,7 @@ export interface SessionDetail {
   finished_at: string | null;
   notes: string | null;
   program_id: number | null;
+  program_day_id: number | null;
   exercises: SessionExerciseGroup[];
 }
 
@@ -84,6 +200,7 @@ export interface ResultSet {
   is_warmup: boolean;
   weight_kg: number | null;
   reps: number | null;
+  duration_sec: number | null;
   rpe: number | null;
   one_rm: number | null;
   volume: number | null;
@@ -91,9 +208,10 @@ export interface ResultSet {
 }
 
 export interface ResultExerciseGroup {
-  exercise_id: string;
+  exercise_id: number;
   exercise_name: string;
-  body_part: string | null;
+  logging_mode: LoggingMode;
+  muscle_name: string;
   sets: ResultSet[];
 }
 

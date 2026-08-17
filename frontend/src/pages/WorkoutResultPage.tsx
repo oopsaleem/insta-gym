@@ -17,6 +17,7 @@ const PR_LABEL_KEYS: Record<string, string> = {
   reps: 'result.prReps',
   '1rm': 'result.prOneRm',
   volume: 'result.prVolume',
+  duration: 'result.prDuration',
 };
 
 function formatDuration(sec: number | null, t: TFunction): string {
@@ -137,10 +138,16 @@ export default function WorkoutResultPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-10">{t('result.set')}</TableHead>
-                  <TableHead>{t('result.weightKg')}</TableHead>
-                  <TableHead>{t('result.reps')}</TableHead>
+                  {group.logging_mode === 'duration' ? (
+                    <TableHead>{t('workout.seconds')}</TableHead>
+                  ) : (
+                    <>
+                      <TableHead>{t('result.weightKg')}</TableHead>
+                      <TableHead>{t('result.reps')}</TableHead>
+                      <TableHead>{t('result.oneRm')}</TableHead>
+                    </>
+                  )}
                   <TableHead>{t('result.rpe')}</TableHead>
-                  <TableHead>{t('result.oneRm')}</TableHead>
                   <TableHead>{t('result.pr')}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -148,10 +155,16 @@ export default function WorkoutResultPage() {
                 {group.sets.map((set) => (
                   <TableRow key={set.id} className={set.prs.length > 0 ? 'bg-primary/5' : undefined}>
                     <TableCell className="tabular-nums">{set.set_number}</TableCell>
-                    <TableCell className="tabular-nums">{set.weight_kg ?? t('common.dash')}</TableCell>
-                    <TableCell className="tabular-nums">{set.reps ?? t('common.dash')}</TableCell>
+                    {group.logging_mode === 'duration' ? (
+                      <TableCell className="tabular-nums">{set.duration_sec ?? t('common.dash')}</TableCell>
+                    ) : (
+                      <>
+                        <TableCell className="tabular-nums">{set.weight_kg ?? t('common.dash')}</TableCell>
+                        <TableCell className="tabular-nums">{set.reps ?? t('common.dash')}</TableCell>
+                        <TableCell className="tabular-nums">{set.one_rm ?? t('common.dash')}</TableCell>
+                      </>
+                    )}
                     <TableCell className="tabular-nums">{set.rpe ?? t('common.dash')}</TableCell>
-                    <TableCell className="tabular-nums">{set.one_rm ?? t('common.dash')}</TableCell>
                     <TableCell>
                       {set.prs.length > 0 ? (
                         <div className="flex flex-wrap items-center gap-1">

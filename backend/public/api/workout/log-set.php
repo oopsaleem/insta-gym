@@ -9,10 +9,11 @@ require_csrf();
 $uid  = current_user()['id'];
 $body = json_body();
 
-$setId  = (int) ($body['set_id'] ?? 0);
-$weight = isset($body['weight']) && $body['weight'] !== '' && $body['weight'] !== null ? (float) $body['weight'] : null;
-$reps   = isset($body['reps'])   && $body['reps']   !== '' && $body['reps']   !== null ? (int)   $body['reps']   : null;
-$rpe    = isset($body['rpe'])    && $body['rpe']    !== '' && $body['rpe']    !== null ? (float) $body['rpe']    : null;
+$setId     = (int) ($body['set_id'] ?? 0);
+$weight    = isset($body['weight'])       && $body['weight']       !== '' && $body['weight']       !== null ? (float) $body['weight']       : null;
+$reps      = isset($body['reps'])         && $body['reps']         !== '' && $body['reps']         !== null ? (int)   $body['reps']         : null;
+$rpe       = isset($body['rpe'])          && $body['rpe']          !== '' && $body['rpe']          !== null ? (float) $body['rpe']          : null;
+$duration  = isset($body['duration_sec']) && $body['duration_sec'] !== '' && $body['duration_sec'] !== null ? (int)   $body['duration_sec'] : null;
 
 if (!$setId) {
     json_error('workout.missing_set_id', 400);
@@ -25,6 +26,9 @@ if ($reps !== null && ($reps < 1 || $reps > 200)) {
 }
 if ($rpe !== null && ($rpe < 0 || $rpe > 10)) {
     json_error('workout.rpe_range', 422, ['field' => 'rpe']);
+}
+if ($duration !== null && ($duration < 0 || $duration > 7200)) {
+    json_error('workout.duration_range', 422, ['field' => 'duration_sec']);
 }
 
 function calc_one_rm(float $w, int $r, string $formula): float
@@ -46,9 +50,10 @@ $db = getDB();
 
 try {
     $st = $db->prepare(
-        'SELECT ws.id, ws.session_id, ws.exercise_id, ws.is_warmup
+        'SELECT ws.id, ws.session_id, ws.exercise_id, ws.is_warmup, e.logging_mode
          FROM workout_sets ws
          JOIN workout_sessions sess ON sess.id = ws.session_id
+         JOIN exercises e ON e.id = ws.exercise_id
          WHERE ws.id = ? AND sess.user_id = ? AND sess.finished_at IS NULL'
     );
     $st->execute([$setId, $uid]);
@@ -57,27 +62,49 @@ try {
         json_error('workout.set_not_found_or_finished', 404);
     }
 
+    $isDuration = $set['logging_mode'] === 'duration';
+
     $stU = $db->prepare('SELECT rm_formula FROM user_settings WHERE user_id = ?');
     $stU->execute([$uid]);
     $uSettings = $stU->fetch();
     $formula   = $uSettings['rm_formula'] ?? 'epley';
 
-    $oneRm = ($weight !== null && $reps !== null) ? calc_one_rm($weight, $reps, $formula) : null;
-    $vol   = ($weight !== null && $reps !== null) ? round($weight * $reps, 2) : null;
+    $oneRm = (!$isDuration && $weight !== null && $reps !== null) ? calc_one_rm($weight, $reps, $formula) : null;
+    $vol   = (!$isDuration && $weight !== null && $reps !== null) ? round($weight * $reps, 2) : null;
 
-    $db->prepare(
-        'UPDATE workout_sets
-         SET weight_kg=?, reps=?, rpe=?, one_rm=?, volume=?, is_logged=1, logged_at=NOW()
-         WHERE id=?'
-    )->execute([$weight, $reps, $rpe, $oneRm, $vol, $setId]);
+    if ($isDuration) {
+        $db->prepare(
+            'UPDATE workout_sets
+             SET duration_sec=?, rpe=?, is_logged=1, logged_at=NOW()
+             WHERE id=?'
+        )->execute([$duration, $rpe, $setId]);
+    } else {
+        $db->prepare(
+            'UPDATE workout_sets
+             SET weight_kg=?, reps=?, rpe=?, one_rm=?, volume=?, is_logged=1, logged_at=NOW()
+             WHERE id=?'
+        )->execute([$weight, $reps, $rpe, $oneRm, $vol, $setId]);
+    }
 
     $prs = [];
-    if ($weight !== null && $reps !== null) {
-        $exId = $set['exercise_id'];
-        $prSt = $db->prepare('SELECT * FROM personal_records WHERE user_id=? AND exercise_id=?');
-        $prSt->execute([$uid, $exId]);
-        $pr = $prSt->fetch();
+    $exId = $set['exercise_id'];
+    $prSt = $db->prepare('SELECT * FROM personal_records WHERE user_id=? AND exercise_id=?');
+    $prSt->execute([$uid, $exId]);
+    $pr = $prSt->fetch();
 
+    if ($isDuration && $duration !== null) {
+        $newDuration = $duration > (int) ($pr['best_duration_sec'] ?? 0);
+        if (!$pr) {
+            $db->prepare(
+                'INSERT INTO personal_records (user_id, exercise_id, best_duration_sec) VALUES (?,?,?)'
+            )->execute([$uid, $exId, $duration]);
+            $prs = ['duration'];
+        } elseif ($newDuration) {
+            $db->prepare('UPDATE personal_records SET best_duration_sec=? WHERE user_id=? AND exercise_id=?')
+               ->execute([$duration, $uid, $exId]);
+            $prs = ['duration'];
+        }
+    } elseif (!$isDuration && $weight !== null && $reps !== null) {
         $newWeight = $weight > (float) ($pr['best_weight_kg'] ?? 0);
         $newReps   = $reps   > (int)   ($pr['best_reps']      ?? 0);
         $newOneRm  = $oneRm  > (float) ($pr['best_one_rm']    ?? 0);
@@ -106,11 +133,12 @@ try {
     }
 
     json_response([
-        'ok'     => true,
-        'set_id' => $setId,
-        'one_rm' => $oneRm,
-        'volume' => $vol,
-        'prs'    => $prs,
+        'ok'           => true,
+        'set_id'       => $setId,
+        'one_rm'       => $oneRm,
+        'volume'       => $vol,
+        'duration_sec' => $duration,
+        'prs'          => $prs,
     ]);
 } catch (PDOException $e) {
     error_log('log-set.php: ' . $e->getMessage());

@@ -5,3 +5,6 @@ backend/config/env.local.php
 .env
 *.log
 .DS_Store
+
+RnD/
+backend/public/exercise-images/

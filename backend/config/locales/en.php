@@ -20,11 +20,13 @@ return [
     'auth.email_taken' => 'That email is already registered',
     'auth.account_exists' => 'Account already exists',
 
-    'programs.name_required' => 'Program name is required (max 120 characters)',
+    'programs.name_required' => 'Program name is required (max 160 characters)',
     'programs.exercises_required' => 'Add at least one exercise to the program',
     'programs.exercises_invalid' => 'One or more exercises do not exist',
     'programs.create_failed' => 'Could not create program',
     'programs.not_found' => 'Program not found',
+
+    'exercises.not_found' => 'Exercise not found',
 
     'workout.missing_session_or_exercise' => 'Missing session_id or exercise_id',
     'workout.session_not_found_or_finished' => 'Session not found or already finished',
@@ -43,4 +45,8 @@ return [
     'workout.missing_program_id' => 'Missing program_id',
     'workout.active_session_exists' => 'You already have an active workout session',
     'workout.start_failed' => 'Could not start session',
+    'workout.duration_range' => 'Duration must be between 0 and 7200 seconds',
+    'workout.program_has_no_days' => 'This program has no training days configured',
+    'workout.day_not_found' => 'Training day not found',
+    'workout.day_required' => 'This program has multiple days — please pick one',
 ];

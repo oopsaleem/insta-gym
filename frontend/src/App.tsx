@@ -12,6 +12,10 @@ import { Skeleton } from '@/styles/base-nova/ui-rtl/skeleton';
 
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const ProgramsPage = lazy(() => import('./pages/ProgramsPage'));
+const ProgramDetailPage = lazy(() => import('./pages/ProgramDetailPage'));
+const ExplorePage = lazy(() => import('./pages/ExplorePage'));
+const ExerciseLibraryPage = lazy(() => import('./pages/ExerciseLibraryPage'));
+const ExerciseDetailPage = lazy(() => import('./pages/ExerciseDetailPage'));
 const WorkoutSessionPage = lazy(() => import('./pages/WorkoutSessionPage'));
 const WorkoutResultPage = lazy(() => import('./pages/WorkoutResultPage'));
 
@@ -56,6 +60,46 @@ function AppRoutes() {
                   element={
                     <ProtectedRoute>
                       <ProgramsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/programs/:programId"
+                  element={
+                    <ProtectedRoute>
+                      <ProgramDetailPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/explore"
+                  element={
+                    <ProtectedRoute>
+                      <ExplorePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/explore/programs/:programId"
+                  element={
+                    <ProtectedRoute>
+                      <ProgramDetailPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/exercises"
+                  element={
+                    <ProtectedRoute>
+                      <ExerciseLibraryPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/exercises/:exerciseId"
+                  element={
+                    <ProtectedRoute>
+                      <ExerciseDetailPage />
                     </ProtectedRoute>
                   }
                 />

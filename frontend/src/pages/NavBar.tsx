@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LayoutDashboard, Dumbbell, User } from 'lucide-react';
+import { LayoutDashboard, Dumbbell, Compass, ListTree, User } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -29,8 +29,14 @@ export default function NavBar() {
 
   const tabs = [
     { to: '/', label: t('nav.dashboard'), icon: LayoutDashboard },
+    { to: '/explore', label: t('nav.explore'), icon: Compass },
+    { to: '/exercises', label: t('nav.exercises'), icon: ListTree },
     { to: '/programs', label: t('nav.programs'), icon: Dumbbell },
   ];
+
+  function isActive(to: string): boolean {
+    return to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
+  }
 
   return (
     <>
@@ -44,7 +50,7 @@ export default function NavBar() {
             {tabs.map((tab) => (
               <Button
                 key={tab.to}
-                variant={location.pathname === tab.to ? 'secondary' : 'ghost'}
+                variant={isActive(tab.to) ? 'secondary' : 'ghost'}
                 render={<Link to={tab.to} />}
               >
                 {tab.label}
@@ -76,18 +82,18 @@ export default function NavBar() {
       {/* Bottom tab bar — mobile / small screens only */}
       <nav className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-around border-t border-border bg-background px-2 py-2 lg:hidden">
         {tabs.map((tab) => {
-          const isActive = location.pathname === tab.to;
+          const active = isActive(tab.to);
           return (
             <Button
               key={tab.to}
               variant="ghost"
-              className={cn('h-auto flex-1 flex-col gap-1 py-1.5', isActive && 'bg-secondary')}
+              className={cn('h-auto flex-1 flex-col gap-1 py-1.5', active && 'bg-secondary')}
               render={<Link to={tab.to} />}
             >
-              <tab.icon className={isActive ? 'text-primary dark:text-chart-3' : 'text-muted-foreground'} />
+              <tab.icon className={active ? 'text-primary dark:text-chart-3' : 'text-muted-foreground'} />
               <span
                 className={
-                  isActive
+                  active
                     ? 'text-xs font-medium text-primary dark:text-chart-3'
                     : 'text-xs text-muted-foreground'
                 }

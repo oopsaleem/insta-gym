@@ -27,18 +27,17 @@ if (!$session['finished_at']) {
 
 $setsStmt = $db->prepare(
     'SELECT ws.id, ws.exercise_id, ws.set_number, ws.is_warmup, ws.is_logged,
-            ws.weight_kg, ws.reps, ws.rpe, ws.one_rm, ws.volume,
-            e.name AS exercise_name, e.body_part
+            ws.weight_kg, ws.reps, ws.duration_sec, ws.rpe, ws.one_rm, ws.volume,
+            e.name AS exercise_name, e.logging_mode, m.name AS muscle_name
      FROM workout_sets ws
      JOIN exercises e ON e.id = ws.exercise_id
+     JOIN muscles m ON m.id = e.muscle_id
      WHERE ws.session_id = ? AND ws.is_logged = 1
      ORDER BY e.name, ws.is_warmup DESC, ws.set_number ASC'
 );
 $setsStmt->execute([$id]);
 $sets = $setsStmt->fetchAll();
 
-// A set "hit a PR" if it equals the user's current best for that exercise
-// (current bests already reflect this session, since log-set.php updates them live).
 $prStmt = $db->prepare('SELECT * FROM personal_records WHERE user_id = ? AND exercise_id = ?');
 $prCache = [];
 
@@ -56,10 +55,11 @@ foreach ($sets as $set) {
 
     $hitPrs = [];
     if ($pr) {
-        $weight = $set['weight_kg'] !== null ? (float) $set['weight_kg'] : null;
-        $reps   = $set['reps'] !== null ? (int) $set['reps'] : null;
-        $oneRm  = $set['one_rm'] !== null ? (float) $set['one_rm'] : null;
-        $vol    = $set['volume'] !== null ? (float) $set['volume'] : null;
+        $weight   = $set['weight_kg'] !== null ? (float) $set['weight_kg'] : null;
+        $reps     = $set['reps'] !== null ? (int) $set['reps'] : null;
+        $oneRm    = $set['one_rm'] !== null ? (float) $set['one_rm'] : null;
+        $vol      = $set['volume'] !== null ? (float) $set['volume'] : null;
+        $duration = $set['duration_sec'] !== null ? (int) $set['duration_sec'] : null;
 
         if ($weight !== null && $pr['best_weight_kg'] !== null && abs($weight - (float) $pr['best_weight_kg']) < 0.001) {
             $hitPrs[] = 'weight';
@@ -73,26 +73,31 @@ foreach ($sets as $set) {
         if ($vol !== null && $pr['best_volume'] !== null && abs($vol - (float) $pr['best_volume']) < 0.001) {
             $hitPrs[] = 'volume';
         }
+        if ($duration !== null && $pr['best_duration_sec'] !== null && $duration === (int) $pr['best_duration_sec']) {
+            $hitPrs[] = 'duration';
+        }
     }
 
     if (!isset($exercises[$exId])) {
         $exercises[$exId] = [
             'exercise_id'   => $exId,
             'exercise_name' => $set['exercise_name'],
-            'body_part'     => $set['body_part'],
+            'logging_mode'  => $set['logging_mode'],
+            'muscle_name'   => $set['muscle_name'],
             'sets'          => [],
         ];
     }
     $exercises[$exId]['sets'][] = [
-        'id'         => $set['id'],
-        'set_number' => $set['set_number'],
-        'is_warmup'  => (bool) $set['is_warmup'],
-        'weight_kg'  => $set['weight_kg'] !== null ? (float) $set['weight_kg'] : null,
-        'reps'       => $set['reps'] !== null ? (int) $set['reps'] : null,
-        'rpe'        => $set['rpe'] !== null ? (float) $set['rpe'] : null,
-        'one_rm'     => $set['one_rm'] !== null ? (float) $set['one_rm'] : null,
-        'volume'     => $set['volume'] !== null ? (float) $set['volume'] : null,
-        'prs'        => $hitPrs,
+        'id'           => $set['id'],
+        'set_number'   => $set['set_number'],
+        'is_warmup'    => (bool) $set['is_warmup'],
+        'weight_kg'    => $set['weight_kg'] !== null ? (float) $set['weight_kg'] : null,
+        'reps'         => $set['reps'] !== null ? (int) $set['reps'] : null,
+        'duration_sec' => $set['duration_sec'] !== null ? (int) $set['duration_sec'] : null,
+        'rpe'          => $set['rpe'] !== null ? (float) $set['rpe'] : null,
+        'one_rm'       => $set['one_rm'] !== null ? (float) $set['one_rm'] : null,
+        'volume'       => $set['volume'] !== null ? (float) $set['volume'] : null,
+        'prs'          => $hitPrs,
     ];
 }
 

@@ -20,11 +20,13 @@ return [
     'auth.email_taken' => 'هذا البريد الإلكتروني مسجّل بالفعل',
     'auth.account_exists' => 'الحساب موجود بالفعل',
 
-    'programs.name_required' => 'اسم البرنامج مطلوب (بحد أقصى 120 حرفًا)',
+    'programs.name_required' => 'اسم البرنامج مطلوب (بحد أقصى 160 حرفًا)',
     'programs.exercises_required' => 'أضف تمرينًا واحدًا على الأقل إلى البرنامج',
     'programs.exercises_invalid' => 'تمرين واحد أو أكثر غير موجود',
     'programs.create_failed' => 'تعذّر إنشاء البرنامج',
     'programs.not_found' => 'البرنامج غير موجود',
+
+    'exercises.not_found' => 'التمرين غير موجود',
 
     'workout.missing_session_or_exercise' => 'معرّف الجلسة أو التمرين مفقود',
     'workout.session_not_found_or_finished' => 'الجلسة غير موجودة أو انتهت بالفعل',
@@ -43,4 +45,8 @@ return [
     'workout.missing_program_id' => 'معرّف البرنامج مفقود',
     'workout.active_session_exists' => 'لديك بالفعل جلسة تمرين نشطة',
     'workout.start_failed' => 'تعذّر بدء الجلسة',
+    'workout.duration_range' => 'يجب أن تكون المدة بين 0 و7200 ثانية',
+    'workout.program_has_no_days' => 'لا يحتوي هذا البرنامج على أيام تدريب',
+    'workout.day_not_found' => 'يوم التدريب غير موجود',
+    'workout.day_required' => 'يحتوي هذا البرنامج على عدة أيام — يرجى اختيار يوم',
 ];

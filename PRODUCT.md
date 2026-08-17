@@ -25,28 +25,45 @@ program → session → logged-set → result loop: a program defines the
 structure, a session is started from it, sets are logged against that
 session (with autofill from the last session and live PR/1RM tracking), and
 the session closes into a result. The structured program-to-session
-relationship, not just ad-hoc logging, is the mechanism.
+relationship, not just ad-hoc logging, is the mechanism. A program can come
+from two places: built by the user from the full exercise library, or
+picked ready-made from a curated gallery of professionally-designed
+routines (the Explore gallery) — both start the exact same session flow.
 
 ## Operating Context
 
-Used mid-workout on a phone at the gym: register/login, create or select a
-program, start a session, log sets set-by-set, finish, view the result.
-Also used at home/desk to build or edit programs ahead of a gym visit.
+Used mid-workout on a phone at the gym: register/login, browse the Explore
+gallery or build a custom program, start a session, log sets set-by-set
+(reps+weight or a duration hold, depending on the exercise), finish, view
+the result. Also used at home/desk to browse the exercise library, build or
+edit programs, or pick a routine from the gallery ahead of a gym visit.
 
 ## Capabilities and Constraints
 
 - Auth (register/login), dashboard, programs (create/manage), and the full
   workout-session flow: start → log sets → finish → result.
+- Exercise library (~735 exercises, sourced from `RnD/exercises.json`):
+  browsable/filterable by muscle and equipment, each with instructions,
+  a looping fade-cycle image demo, and suggested alternatives.
+- Explore gallery: curated, professionally-authored routines grouped into
+  collections (e.g. "7 Minute Workout (Home)", "Full Body", plus sport-
+  specific collections like Cycling/Running), each showing difficulty,
+  average duration, and frequency. Selecting one starts it directly as a
+  program — no copy/edit step required to begin.
+- Two set-logging modes, per exercise: **reps** (reps + weight, e.g. Dumbbell
+  Fly) and **duration** (a held/timed set in seconds, e.g. TRX Plank) — the
+  session UI switches input shape based on the exercise's logging mode.
 - Business logic mirrors the original PHP app: validation ranges, 1RM
   formulas, autofill-from-last-session, PR tracking, concurrent-session
   guard.
 - Stack: React (Vite/TS) frontend, plain PHP/PDO JSON API backend, MySQL.
   UI built on shadcn/ui + Tailwind v4, with a custom `ui-rtl` component set
   used for all UI (see Brand Commitments).
-- Explicitly out of scope (current scaffold): social/feed, full
-  exercise-library browsing (flat picker list only), muscle-heat diagram,
-  body-metrics tracker, "remember me", password reset, and writing logged
-  sets back into the program template on finish.
+- Explicitly out of scope (current scaffold): social/feed, muscle-heat
+  diagram, body-metrics tracker, AI "Smart Trainer" custom-workout
+  generation, gamified awards, "Great Together" routine combos, "remember
+  me", password reset, and writing logged sets back into the program
+  template on finish.
 
 ## Brand Commitments
 

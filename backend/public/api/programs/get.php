@@ -12,23 +12,52 @@ if (!$id) {
 }
 
 $db = getDB();
-$stmt = $db->prepare('SELECT id, name, description, created_at, updated_at FROM programs WHERE id = ? AND user_id = ?');
+$stmt = $db->prepare(
+    'SELECT p.id, p.name, p.description, p.experience, p.avg_duration_min, p.times_per_week,
+            p.color, p.is_professional, p.collection_id, c.name AS collection_name,
+            p.created_at, p.updated_at
+     FROM programs p
+     LEFT JOIN program_collections c ON c.id = p.collection_id
+     WHERE p.id = ? AND (p.is_professional = 1 OR p.user_id = ?)'
+);
 $stmt->execute([$id, $uid]);
 $program = $stmt->fetch();
 if (!$program) {
     json_error('programs.not_found', 404);
 }
 
-$exStmt = $db->prepare(
-    'SELECT pe.id, pe.exercise_id, pe.sort_order, pe.target_sets, pe.target_reps,
-            pe.target_weight_kg, pe.rest_time_sec, pe.notes,
-            e.name AS exercise_name, e.body_part, e.weight_type
+$dayStmt = $db->prepare('SELECT id, day_index, name, note FROM program_days WHERE program_id = ? ORDER BY day_index');
+$dayStmt->execute([$id]);
+$days = $dayStmt->fetchAll();
+
+$peStmt = $db->prepare(
+    'SELECT pe.id, pe.exercise_id, pe.sort_order, pe.rest_sec, pe.notes,
+            e.name AS exercise_name, e.logging_mode, e.muscle_id, m.name AS muscle_name,
+            (SELECT ei.filename FROM exercise_images ei
+             WHERE ei.exercise_id = e.id ORDER BY ei.sort_order LIMIT 1) AS thumbnail
      FROM program_exercises pe
      JOIN exercises e ON e.id = pe.exercise_id
-     WHERE pe.program_id = ?
+     JOIN muscles m ON m.id = e.muscle_id
+     WHERE pe.program_day_id = ?
      ORDER BY pe.sort_order'
 );
-$exStmt->execute([$id]);
-$program['exercises'] = $exStmt->fetchAll();
+$setStmt = $db->prepare(
+    'SELECT set_index, repeat_count, target_value, target_weight_kg
+     FROM program_exercise_sets WHERE program_exercise_id = ? ORDER BY set_index'
+);
+
+foreach ($days as &$day) {
+    $peStmt->execute([$day['id']]);
+    $exercises = $peStmt->fetchAll();
+    foreach ($exercises as &$ex) {
+        $setStmt->execute([$ex['id']]);
+        $ex['sets'] = $setStmt->fetchAll();
+    }
+    unset($ex);
+    $day['exercises'] = $exercises;
+}
+unset($day);
+
+$program['days'] = $days;
 
 json_response(['program' => $program]);

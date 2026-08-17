@@ -8,7 +8,7 @@ require_auth();
 $uid = current_user()['id'];
 $db  = getDB();
 
-$st = $db->prepare('SELECT COUNT(*) FROM programs WHERE user_id = ?');
+$st = $db->prepare('SELECT COUNT(*) FROM programs WHERE user_id = ? AND is_professional = 0');
 $st->execute([$uid]);
 $programCount = (int) $st->fetchColumn();
 
@@ -88,11 +88,12 @@ $activeSession = $active ? [
 ] : null;
 
 $st = $db->prepare(
-    'SELECT p.id, p.name, COUNT(pe.id) AS exercise_count
+    'SELECT p.id, p.name,
+            (SELECT COUNT(*) FROM program_exercises pe
+             JOIN program_days pd ON pd.id = pe.program_day_id
+             WHERE pd.program_id = p.id) AS exercise_count
      FROM programs p
-     LEFT JOIN program_exercises pe ON pe.program_id = p.id
-     WHERE p.user_id = ?
-     GROUP BY p.id
+     WHERE p.user_id = ? AND p.is_professional = 0
      ORDER BY p.updated_at DESC
      LIMIT 4'
 );

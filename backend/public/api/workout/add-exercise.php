@@ -10,9 +10,9 @@ $uid  = current_user()['id'];
 $body = json_body();
 
 $sid = (int) ($body['session_id'] ?? 0);
-$eid = (string) ($body['exercise_id'] ?? '');
+$eid = (int) ($body['exercise_id'] ?? 0);
 
-if (!$sid || $eid === '') {
+if (!$sid || !$eid) {
     json_error('workout.missing_session_or_exercise', 400);
 }
 
