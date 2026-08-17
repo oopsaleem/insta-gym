@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS equipment (
 
 CREATE TABLE IF NOT EXISTS exercises (
     id              SMALLINT UNSIGNED PRIMARY KEY,     -- RnD exercises.json "id"
-    identifier      SMALLINT UNSIGNED NOT NULL UNIQUE, -- RnD "identifier"; joins routines + image filenames (NNNN-k.jpg)
+    identifier      SMALLINT UNSIGNED NOT NULL UNIQUE, -- RnD "identifier"; joins routines + image filenames (NNNN-k.png)
     muscle_id       TINYINT UNSIGNED NOT NULL,
     slug            VARCHAR(200) NOT NULL UNIQUE,
     name            VARCHAR(160) NOT NULL,
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS exercise_images (
     id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     exercise_id SMALLINT UNSIGNED NOT NULL,
     sort_order  TINYINT UNSIGNED NOT NULL,
-    filename    VARCHAR(40) NOT NULL,               -- e.g. "0194-1.jpg", served from /exercise-images/
+    filename    VARCHAR(40) NOT NULL,               -- e.g. "0194-1.png", served from /exercise-images/
     CONSTRAINT fk_eximg_exercise FOREIGN KEY (exercise_id) REFERENCES exercises(id) ON DELETE CASCADE,
     UNIQUE KEY uq_exercise_image_order (exercise_id, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

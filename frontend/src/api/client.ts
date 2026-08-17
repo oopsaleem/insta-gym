@@ -3,7 +3,7 @@ import i18n from '../i18n';
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 
 // Exercise demo images are served as plain static files from the backend's
-// docroot (backend/public/exercise-images/*.jpg), one level up from /api.
+// docroot (backend/public/exercise-images/*.png), one level up from /api.
 const ASSET_BASE = API_BASE.replace(/\/api\/?$/, '');
 
 export function exerciseImageUrl(filename: string): string {
