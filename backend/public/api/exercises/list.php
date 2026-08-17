@@ -27,7 +27,7 @@ if ($loggingMode) {
     $params[] = $loggingMode;
 }
 if ($query !== '') {
-    $where[] = 'e.name LIKE ?';
+    $where[] = localized('e', 'name') . ' LIKE ?';
     $params[] = '%' . $query . '%';
 }
 if ($equipmentId) {
@@ -41,8 +41,9 @@ $countStmt = $db->prepare("SELECT COUNT(*) FROM exercises e {$whereSql}");
 $countStmt->execute($params);
 $total = (int) $countStmt->fetchColumn();
 
+$nameCol = localized('e', 'name');
 $stmt = $db->prepare(
-    "SELECT e.id, e.name, e.slug, e.muscle_id, m.name AS muscle_name,
+    "SELECT e.id, {$nameCol} AS name, e.slug, e.muscle_id, m.name AS muscle_name,
             e.exercise_type, e.logging_mode, e.gym_required, e.two_sides,
             (SELECT ei.filename FROM exercise_images ei
              WHERE ei.exercise_id = e.id ORDER BY ei.sort_order LIMIT 1) AS thumbnail

@@ -49,3 +49,18 @@ function t(string $key, array $params = []): string
 
     return $message;
 }
+
+/**
+ * SQL column expression that prefers the `<col>_ar` sibling column when the
+ * current request locale is 'ar', falling back to the English column when
+ * a row has no translation (custom user programs, untranslated sports
+ * collections/combos). $alias/$col are always internal fixed identifiers,
+ * never user input, so this is safe to interpolate directly.
+ */
+function localized(string $alias, string $col): string
+{
+    if (current_locale() === 'ar') {
+        return "COALESCE(NULLIF({$alias}.{$col}_ar, ''), {$alias}.{$col})";
+    }
+    return "{$alias}.{$col}";
+}

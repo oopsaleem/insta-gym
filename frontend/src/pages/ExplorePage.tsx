@@ -45,7 +45,7 @@ function ProgramCard({ program }: { program: GalleryProgram }) {
           </div>
         </CardHeader>
         <CardContent className={cn('flex flex-col gap-1 text-sm', color ? 'text-black' : 'text-muted-foreground')}>
-          {program.description && <p className="line-clamp-2">{program.description}</p>}
+          {/* {program.description && <p className="line-clamp-2">{program.description}</p>} */}
           <span className="tabular-nums">
             {program.avg_duration_min ? t('explore.minPerDay', { count: program.avg_duration_min }) : null}
             {program.avg_duration_min && program.times_per_week ? ' · ' : ''}
@@ -73,8 +73,6 @@ function CollectionRow({ collection }: { collection: ProgramCollection }) {
 }
 
 function ComboMini({ program }: { program: ComboProgram }) {
-  const { t } = useTranslation();
-  const badge = experienceBadge(program.experience);
   const color = routineColorHex(program.color);
   return (
     <Link
@@ -85,15 +83,7 @@ function ComboMini({ program }: { program: ComboProgram }) {
       )}
       style={color ? { backgroundColor: color } : undefined}
     >
-      <span className={cn('truncate text-sm font-medium', color && 'text-black')}>{program.name}</span>
-      {badge && (
-        <Badge
-          variant={badge.variant}
-          className={cn('w-fit', color && 'border-transparent bg-black/15 text-black')}
-        >
-          {t(badge.labelKey)}
-        </Badge>
-      )}
+      <span className={cn('text-sm font-medium', color && 'text-black')}>{program.name}</span>
     </Link>
   );
 }
@@ -101,6 +91,8 @@ function ComboMini({ program }: { program: ComboProgram }) {
 function ComboCard({ combo }: { combo: ProgramCombo }) {
   const { t } = useTranslation();
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const badge = experienceBadge(combo.program_b.experience ?? combo.program_a.experience);
+  const color = routineColorHex(combo.program_b.color ?? combo.program_a.color);
 
   async function addBoth() {
     setState('saving');
@@ -117,16 +109,28 @@ function ComboCard({ combo }: { combo: ProgramCombo }) {
 
   return (
     <Card className="flex flex-col gap-3 p-3">
-      <div className="flex items-center gap-2">
+      <div className="flex items-stretch gap-2 flex-col">
         <ComboMini program={combo.program_a} />
-        <Plus className="size-4 shrink-0 text-muted-foreground" />
+        <Plus className="size-4 shrink-0 self-center text-muted-foreground" />
         <ComboMini program={combo.program_b} />
       </div>
-      <span className="text-xs text-muted-foreground tabular-nums">
-        {combo.avg_duration_min ? t('explore.minPerDay', { count: combo.avg_duration_min }) : null}
-        {combo.avg_duration_min && combo.times_per_week ? ' · ' : ''}
-        {combo.times_per_week ? t('explore.timesPerWeek', { count: combo.times_per_week }) : null}
-      </span>
+      
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {combo.avg_duration_min ? t('explore.minPerDay', { count: combo.avg_duration_min }) : null}
+          {combo.avg_duration_min && combo.times_per_week ? ' · ' : ''}
+          {combo.times_per_week ? t('explore.timesPerWeek', { count: combo.times_per_week }) : null}
+        </span>
+        {badge && (
+          <Badge
+            variant={badge.variant}
+            className={cn('shrink-0', color && 'border-transparent text-black')}
+            style={color ? { backgroundColor: color } : undefined}
+          >
+            {t(badge.labelKey)}
+          </Badge>
+        )}
+      </div>
       <Button
         size="sm"
         variant={state === 'saved' ? 'outline' : 'default'}
@@ -236,7 +240,7 @@ export default function ExplorePage() {
               {data.great_together.map((g) => (
                 <section key={g.collection_id} className="flex flex-col gap-3">
                   <h3 className="cn-font-heading text-base font-medium">{g.collection_name}</h3>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {g.combos.map((c) => (
                       <ComboCard key={c.id} combo={c} />
                     ))}

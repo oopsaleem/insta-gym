@@ -25,7 +25,8 @@ if ($activeSession) {
 }
 
 // Verify accessibility: a professional (gallery) program, or one owned by this user.
-$prog = $db->prepare('SELECT id, name FROM programs WHERE id = ? AND (is_professional = 1 OR user_id = ?)');
+$progNameCol = localized('programs', 'name');
+$prog = $db->prepare("SELECT id, {$progNameCol} AS name FROM programs WHERE id = ? AND (is_professional = 1 OR user_id = ?)");
 $prog->execute([$pid, $uid]);
 $program = $prog->fetch();
 if (!$program) {

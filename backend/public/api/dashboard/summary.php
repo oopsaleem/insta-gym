@@ -39,9 +39,10 @@ $st = $db->prepare(
 $st->execute([$uid]);
 $lastWeekVolume = (float) $st->fetchColumn();
 
+$progNameCol = localized('p', 'name');
 $st = $db->prepare(
-    'SELECT s.id, s.title, s.session_date, s.started_at, s.finished_at,
-            p.name AS program_name,
+    "SELECT s.id, s.title, s.session_date, s.started_at, s.finished_at,
+            {$progNameCol} AS program_name,
             COUNT(ws.id) AS set_count,
             COALESCE(SUM(ws.volume),0) AS total_volume
      FROM workout_sessions s
@@ -50,7 +51,7 @@ $st = $db->prepare(
      WHERE s.user_id = ? AND s.finished_at IS NOT NULL
      GROUP BY s.id
      ORDER BY s.finished_at DESC
-     LIMIT 5'
+     LIMIT 5"
 );
 $st->execute([$uid]);
 $recentWorkouts = array_map(function ($row) {
@@ -69,14 +70,14 @@ $recentWorkouts = array_map(function ($row) {
 }, $st->fetchAll());
 
 $st = $db->prepare(
-    'SELECT s.id, s.title, s.started_at, p.name AS program_name,
+    "SELECT s.id, s.title, s.started_at, {$progNameCol} AS program_name,
             COUNT(ws.id) AS sets_completed
      FROM workout_sessions s
      LEFT JOIN programs p ON p.id = s.program_id
      LEFT JOIN workout_sets ws ON ws.session_id = s.id AND ws.is_logged = 1
      WHERE s.user_id = ? AND s.finished_at IS NULL
      GROUP BY s.id
-     LIMIT 1'
+     LIMIT 1"
 );
 $st->execute([$uid]);
 $active = $st->fetch();
@@ -88,14 +89,14 @@ $activeSession = $active ? [
 ] : null;
 
 $st = $db->prepare(
-    'SELECT p.id, p.name,
+    "SELECT p.id, {$progNameCol} AS name,
             (SELECT COUNT(*) FROM program_exercises pe
              JOIN program_days pd ON pd.id = pe.program_day_id
              WHERE pd.program_id = p.id) AS exercise_count
      FROM programs p
      WHERE p.user_id = ? AND p.is_professional = 0
      ORDER BY p.updated_at DESC
-     LIMIT 4'
+     LIMIT 4"
 );
 $st->execute([$uid]);
 $myPrograms = array_map(fn($r) => [

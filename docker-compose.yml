@@ -11,6 +11,7 @@ services:
       - db_data:/var/lib/mysql
       - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
       - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+      - ./sql/seed_ar.sql:/docker-entrypoint-initdb.d/03-seed-ar.sql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
       interval: 5s

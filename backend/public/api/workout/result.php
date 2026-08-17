@@ -25,15 +25,16 @@ if (!$session['finished_at']) {
     json_error('workout.session_not_finished_yet', 409);
 }
 
+$exNameCol = localized('e', 'name');
 $setsStmt = $db->prepare(
-    'SELECT ws.id, ws.exercise_id, ws.set_number, ws.is_warmup, ws.is_logged,
+    "SELECT ws.id, ws.exercise_id, ws.set_number, ws.is_warmup, ws.is_logged,
             ws.weight_kg, ws.reps, ws.duration_sec, ws.rpe, ws.one_rm, ws.volume,
-            e.name AS exercise_name, e.logging_mode, m.name AS muscle_name
+            {$exNameCol} AS exercise_name, e.logging_mode, m.name AS muscle_name
      FROM workout_sets ws
      JOIN exercises e ON e.id = ws.exercise_id
      JOIN muscles m ON m.id = e.muscle_id
      WHERE ws.session_id = ? AND ws.is_logged = 1
-     ORDER BY e.name, ws.is_warmup DESC, ws.set_number ASC'
+     ORDER BY e.name, ws.is_warmup DESC, ws.set_number ASC"
 );
 $setsStmt->execute([$id]);
 $sets = $setsStmt->fetchAll();

@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS exercises (
     muscle_id       TINYINT UNSIGNED NOT NULL,
     slug            VARCHAR(200) NOT NULL UNIQUE,
     name            VARCHAR(160) NOT NULL,
+    name_ar         VARCHAR(160) DEFAULT NULL,        -- RnD exercises-ar.json "name"; NULL falls back to `name`
     -- exercise_type: 0 external-load reps (barbell/dumbbell/machine), 1 bodyweight reps,
     -- 2 isometric hold, 3 conditioning interval (sled/battle rope), 4 cardio machine.
     exercise_type   TINYINT UNSIGNED NOT NULL,
@@ -34,6 +35,7 @@ CREATE TABLE IF NOT EXISTS exercises (
     is_stretch      TINYINT(1) NOT NULL DEFAULT 0,
     should_recommend TINYINT(1) NOT NULL DEFAULT 1,
     instructions    TEXT,
+    instructions_ar TEXT,                              -- RnD exercises-ar.json "instructions"; NULL falls back to `instructions`
     CONSTRAINT fk_exercise_muscle FOREIGN KEY (muscle_id) REFERENCES muscles(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -99,8 +101,10 @@ CREATE TABLE IF NOT EXISTS user_settings (
 CREATE TABLE IF NOT EXISTS program_collections (
     id          SMALLINT UNSIGNED PRIMARY KEY,     -- RnD "identifier"
     name        VARCHAR(120) NOT NULL,
+    name_ar     VARCHAR(120) DEFAULT NULL,         -- RnD explore_routines-ar.json category "name"; NULL falls back to `name`
     slug        VARCHAR(120) NOT NULL UNIQUE,
     description TEXT,
+    description_ar TEXT,                           -- RnD explore_routines-ar.json category "description"; NULL falls back to `description`
     is_sport    TINYINT(1) NOT NULL DEFAULT 0,
     sort_order  SMALLINT UNSIGNED DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -115,7 +119,9 @@ CREATE TABLE IF NOT EXISTS programs (
     collection_id    SMALLINT UNSIGNED DEFAULT NULL,
     user_id          INT UNSIGNED DEFAULT NULL,
     name             VARCHAR(160) NOT NULL,
+    name_ar          VARCHAR(160) DEFAULT NULL,        -- RnD explore_routines-ar.json workout "name"; NULL falls back to `name`
     description      TEXT,
+    description_ar   TEXT,                             -- RnD explore_routines-ar.json workout "description"; NULL falls back to `description`
     experience       TINYINT UNSIGNED DEFAULT NULL,   -- 1 beginner/intermediate, 2 advanced
     avg_duration_min SMALLINT UNSIGNED DEFAULT NULL,
     times_per_week   TINYINT UNSIGNED DEFAULT NULL,

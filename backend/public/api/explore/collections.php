@@ -7,14 +7,18 @@ require_auth();
 
 $db = getDB();
 
+$collNameCol = localized('program_collections', 'name');
+$collDescCol = localized('program_collections', 'description');
 $collStmt = $db->query(
-    'SELECT id, name, slug, description, is_sport, sort_order
-     FROM program_collections ORDER BY is_sport, sort_order'
+    "SELECT id, {$collNameCol} AS name, slug, {$collDescCol} AS description, is_sport, sort_order
+     FROM program_collections ORDER BY is_sport, sort_order"
 );
 $collections = $collStmt->fetchAll();
 
+$progNameCol = localized('p', 'name');
+$progDescCol = localized('p', 'description');
 $progStmt = $db->prepare(
-    'SELECT p.id, p.name, p.description, p.experience, p.avg_duration_min,
+    "SELECT p.id, {$progNameCol} AS name, {$progDescCol} AS description, p.experience, p.avg_duration_min,
             p.times_per_week, p.color, p.sort_order,
             (SELECT COUNT(*) FROM program_days pd WHERE pd.program_id = p.id) AS day_count,
             (SELECT COUNT(*) FROM program_exercises pe
@@ -22,7 +26,7 @@ $progStmt = $db->prepare(
              WHERE pd2.program_id = p.id) AS exercise_count
      FROM programs p
      WHERE p.collection_id = ? AND p.is_professional = 1
-     ORDER BY p.sort_order'
+     ORDER BY p.sort_order"
 );
 
 $byCollection = [];
@@ -44,13 +48,14 @@ foreach ($collections as $c) {
 }
 
 $programSummarySql =
-    "%1\$s.id AS %2\$s_id, %1\$s.name AS %2\$s_name, %1\$s.experience AS %2\$s_experience,
+    "%1\$s.id AS %2\$s_id, " . localized('%1$s', 'name') . " AS %2\$s_name, %1\$s.experience AS %2\$s_experience,
      %1\$s.avg_duration_min AS %2\$s_avg_duration_min, %1\$s.times_per_week AS %2\$s_times_per_week,
      %1\$s.color AS %2\$s_color";
 
+$comboCollNameCol = localized('col', 'name');
 $comboStmt = $db->query(
-    'SELECT pc.id, pc.collection_id, col.name AS collection_name, pc.sort_order,
-            ' . sprintf($programSummarySql, 'a', 'a') . ',
+    "SELECT pc.id, pc.collection_id, {$comboCollNameCol} AS collection_name, pc.sort_order,
+            " . sprintf($programSummarySql, 'a', 'a') . ',
             ' . sprintf($programSummarySql, 'b', 'b') . '
      FROM program_combos pc
      JOIN programs a ON a.id = pc.program_a_id

@@ -12,14 +12,17 @@ if (!$id) {
 }
 
 $db = getDB();
+$progNameCol = localized('p', 'name');
+$progDescCol = localized('p', 'description');
+$collNameCol = localized('c', 'name');
 $stmt = $db->prepare(
-    'SELECT p.id, p.name, p.description, p.experience, p.avg_duration_min, p.times_per_week,
-            p.color, p.is_professional, p.collection_id, c.name AS collection_name,
+    "SELECT p.id, {$progNameCol} AS name, {$progDescCol} AS description, p.experience, p.avg_duration_min, p.times_per_week,
+            p.color, p.is_professional, p.collection_id, {$collNameCol} AS collection_name,
             p.created_at, p.updated_at,
             EXISTS(SELECT 1 FROM user_saved_programs usp WHERE usp.program_id = p.id AND usp.user_id = ?) AS is_saved
      FROM programs p
      LEFT JOIN program_collections c ON c.id = p.collection_id
-     WHERE p.id = ? AND (p.is_professional = 1 OR p.user_id = ?)'
+     WHERE p.id = ? AND (p.is_professional = 1 OR p.user_id = ?)"
 );
 $stmt->execute([$uid, $id, $uid]);
 $program = $stmt->fetch();
@@ -31,16 +34,17 @@ $dayStmt = $db->prepare('SELECT id, day_index, name, note FROM program_days WHER
 $dayStmt->execute([$id]);
 $days = $dayStmt->fetchAll();
 
+$exNameCol = localized('e', 'name');
 $peStmt = $db->prepare(
-    'SELECT pe.id, pe.exercise_id, pe.sort_order, pe.rest_sec, pe.notes,
-            e.name AS exercise_name, e.logging_mode, e.muscle_id, m.name AS muscle_name,
+    "SELECT pe.id, pe.exercise_id, pe.sort_order, pe.rest_sec, pe.notes,
+            {$exNameCol} AS exercise_name, e.logging_mode, e.muscle_id, m.name AS muscle_name,
             (SELECT ei.filename FROM exercise_images ei
              WHERE ei.exercise_id = e.id ORDER BY ei.sort_order LIMIT 1) AS thumbnail
      FROM program_exercises pe
      JOIN exercises e ON e.id = pe.exercise_id
      JOIN muscles m ON m.id = e.muscle_id
      WHERE pe.program_day_id = ?
-     ORDER BY pe.sort_order'
+     ORDER BY pe.sort_order"
 );
 $setStmt = $db->prepare(
     'SELECT set_index, repeat_count, target_value, target_weight_kg
