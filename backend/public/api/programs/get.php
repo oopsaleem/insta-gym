@@ -15,12 +15,13 @@ $db = getDB();
 $stmt = $db->prepare(
     'SELECT p.id, p.name, p.description, p.experience, p.avg_duration_min, p.times_per_week,
             p.color, p.is_professional, p.collection_id, c.name AS collection_name,
-            p.created_at, p.updated_at
+            p.created_at, p.updated_at,
+            EXISTS(SELECT 1 FROM user_saved_programs usp WHERE usp.program_id = p.id AND usp.user_id = ?) AS is_saved
      FROM programs p
      LEFT JOIN program_collections c ON c.id = p.collection_id
      WHERE p.id = ? AND (p.is_professional = 1 OR p.user_id = ?)'
 );
-$stmt->execute([$id, $uid]);
+$stmt->execute([$uid, $id, $uid]);
 $program = $stmt->fetch();
 if (!$program) {
     json_error('programs.not_found', 404);

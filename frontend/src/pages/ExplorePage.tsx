@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Compass } from 'lucide-react';
+import { Check, Compass, Plus } from 'lucide-react';
 import { apiFetch, ApiError } from '../api/client';
-import type { ExploreResponse, GalleryProgram, ProgramCollection } from '../api/types';
+import type { ComboProgram, ExploreResponse, GalleryProgram, ProgramCollection, ProgramCombo } from '../api/types';
 import { experienceBadge } from '../lib/experience';
 import { Card, CardContent, CardHeader, CardTitle } from '@/styles/base-nova/ui-rtl/card';
 import { Badge } from '@/styles/base-nova/ui-rtl/badge';
 import { Button } from '@/styles/base-nova/ui-rtl/button';
 import { Alert, AlertTitle } from '@/styles/base-nova/ui-rtl/alert';
 import { Skeleton } from '@/styles/base-nova/ui-rtl/skeleton';
+import { Spinner } from '@/styles/base-nova/ui-rtl/spinner';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/styles/base-nova/ui-rtl/empty';
 
 function ProgramCard({ program }: { program: GalleryProgram }) {
@@ -53,6 +54,74 @@ function CollectionRow({ collection }: { collection: ProgramCollection }) {
         ))}
       </div>
     </section>
+  );
+}
+
+function ComboMini({ program }: { program: ComboProgram }) {
+  const { t } = useTranslation();
+  const badge = experienceBadge(program.experience);
+  return (
+    <Link
+      to={`/explore/programs/${program.id}`}
+      className="flex min-w-0 flex-1 flex-col gap-1 rounded-lg bg-muted px-3 py-2 hover:bg-muted/70"
+    >
+      <span className="truncate text-sm font-medium">{program.name}</span>
+      {badge && (
+        <Badge variant={badge.variant} className="w-fit">
+          {t(badge.labelKey)}
+        </Badge>
+      )}
+    </Link>
+  );
+}
+
+function ComboCard({ combo }: { combo: ProgramCombo }) {
+  const { t } = useTranslation();
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+
+  async function addBoth() {
+    setState('saving');
+    try {
+      await apiFetch('programs/save.php', {
+        method: 'POST',
+        body: { program_ids: [combo.program_a.id, combo.program_b.id] },
+      });
+      setState('saved');
+    } catch {
+      setState('error');
+    }
+  }
+
+  return (
+    <Card className="flex flex-col gap-3 p-3">
+      <div className="flex items-center gap-2">
+        <ComboMini program={combo.program_a} />
+        <Plus className="size-4 shrink-0 text-muted-foreground" />
+        <ComboMini program={combo.program_b} />
+      </div>
+      <span className="text-xs text-muted-foreground tabular-nums">
+        {combo.avg_duration_min ? t('explore.minPerDay', { count: combo.avg_duration_min }) : null}
+        {combo.avg_duration_min && combo.times_per_week ? ' · ' : ''}
+        {combo.times_per_week ? t('explore.timesPerWeek', { count: combo.times_per_week }) : null}
+      </span>
+      <Button
+        size="sm"
+        variant={state === 'saved' ? 'secondary' : 'default'}
+        disabled={state === 'saving' || state === 'saved'}
+        onClick={addBoth}
+      >
+        {state === 'saving' && <Spinner />}
+        {state === 'saved' ? (
+          <>
+            <Check data-icon="inline-start" />
+            {t('explore.addedWorkouts')}
+          </>
+        ) : (
+          t('explore.addBothWorkouts')
+        )}
+      </Button>
+      {state === 'error' && <span className="text-xs text-destructive">{t('explore.addWorkoutsError')}</span>}
+    </Card>
   );
 }
 
@@ -131,6 +200,24 @@ export default function ExplorePage() {
               <h2 className="cn-font-heading text-lg font-medium">{t('explore.sports')}</h2>
               {data.sports.map((c) => (
                 <CollectionRow key={c.id} collection={c} />
+              ))}
+            </div>
+          )}
+          {data.great_together.length > 0 && (
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-1">
+                <h2 className="cn-font-heading text-lg font-medium">{t('explore.greatTogether')}</h2>
+                <p className="text-sm text-muted-foreground">{t('explore.greatTogetherHint')}</p>
+              </div>
+              {data.great_together.map((g) => (
+                <section key={g.collection_id} className="flex flex-col gap-3">
+                  <h3 className="cn-font-heading text-base font-medium">{g.collection_name}</h3>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {g.combos.map((c) => (
+                      <ComboCard key={c.id} combo={c} />
+                    ))}
+                  </div>
+                </section>
               ))}
             </div>
           )}

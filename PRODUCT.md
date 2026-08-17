@@ -53,6 +53,12 @@ edit programs, or pick a routine from the gallery ahead of a gym visit.
 - Two set-logging modes, per exercise: **reps** (reps + weight, e.g. Dumbbell
   Fly) and **duration** (a held/timed set in seconds, e.g. TRX Plank) — the
   session UI switches input shape based on the exercise's logging mode.
+- Adding a gallery routine to "My Programs" is a bookmark, not a copy — a
+  professional routine has one shared row; a user "adding" it just records
+  that they saved it. "Great Together" pairings (professionally-curated
+  routine combos, e.g. "Fast But Intense" + "7 Intense Minutes") surface in
+  the Explore gallery with an "Add Both Workouts" action that bookmarks
+  both programs in one tap.
 - Business logic mirrors the original PHP app: validation ranges, 1RM
   formulas, autofill-from-last-session, PR tracking, concurrent-session
   guard.
@@ -61,9 +67,8 @@ edit programs, or pick a routine from the gallery ahead of a gym visit.
   used for all UI (see Brand Commitments).
 - Explicitly out of scope (current scaffold): social/feed, muscle-heat
   diagram, body-metrics tracker, AI "Smart Trainer" custom-workout
-  generation, gamified awards, "Great Together" routine combos, "remember
-  me", password reset, and writing logged sets back into the program
-  template on finish.
+  generation, gamified awards, "remember me", password reset, and writing
+  logged sets back into the program template on finish.
 
 ## Brand Commitments
 

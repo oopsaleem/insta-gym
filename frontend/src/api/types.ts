@@ -94,9 +94,33 @@ export interface ProgramCollection {
   programs: GalleryProgram[];
 }
 
+export interface ComboProgram {
+  id: number;
+  name: string;
+  experience: number | null;
+  avg_duration_min: number | null;
+  times_per_week: number | null;
+  color: number | null;
+}
+
+export interface ProgramCombo {
+  id: number;
+  avg_duration_min: number | null;
+  times_per_week: number | null;
+  program_a: ComboProgram;
+  program_b: ComboProgram;
+}
+
+export interface GreatTogetherGroup {
+  collection_id: number;
+  collection_name: string;
+  combos: ProgramCombo[];
+}
+
 export interface ExploreResponse {
   collections: ProgramCollection[];
   sports: ProgramCollection[];
+  great_together: GreatTogetherGroup[];
 }
 
 // ── Programs ──────────────────────────────────────────────────────────
@@ -105,6 +129,8 @@ export interface Program {
   id: number;
   name: string;
   description: string | null;
+  is_professional: boolean | number;
+  saved_at: string | null;
   created_at: string;
   updated_at: string;
   day_count: number;
@@ -149,6 +175,7 @@ export interface ProgramDetail {
   times_per_week: number | null;
   color: number | null;
   is_professional: boolean | number;
+  is_saved: boolean | number;
   collection_id: number | null;
   collection_name: string | null;
   created_at: string;

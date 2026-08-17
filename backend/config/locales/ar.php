@@ -25,6 +25,7 @@ return [
     'programs.exercises_invalid' => 'تمرين واحد أو أكثر غير موجود',
     'programs.create_failed' => 'تعذّر إنشاء البرنامج',
     'programs.not_found' => 'البرنامج غير موجود',
+    'programs.missing_program_ids' => 'لم يتم تحديد أي برامج',
 
     'exercises.not_found' => 'التمرين غير موجود',
 

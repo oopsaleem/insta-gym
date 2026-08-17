@@ -312,8 +312,11 @@ export default function ProgramsPage() {
                   <CardTitle className="truncate">{p.name}</CardTitle>
                   {p.description && <CardDescription className="line-clamp-2">{p.description}</CardDescription>}
                 </CardHeader>
-                <CardContent>
+                <CardContent className="flex flex-wrap gap-1.5">
                   <Badge variant="secondary">{t('programs.exercisesCount', { count: p.exercise_count })}</Badge>
+                  {(p.is_professional === true || p.is_professional === 1) && (
+                    <Badge variant="outline">{t('programs.savedTag')}</Badge>
+                  )}
                 </CardContent>
                 <CardFooter className="pb-4">
                   <span className="text-xs text-muted-foreground">{t('programDetail.viewProgram')}</span>

@@ -159,6 +159,33 @@ CREATE TABLE IF NOT EXISTS program_exercise_sets (
     CONSTRAINT fk_pes_pe FOREIGN KEY (program_exercise_id) REFERENCES program_exercises(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- A user "adding" a professional routine to their own programs list is a
+-- bookmark, not a copy — the shared professional program row stays the
+-- single source of truth. Custom (non-professional) programs never appear
+-- here; they belong to their owner via programs.user_id directly.
+CREATE TABLE IF NOT EXISTS user_saved_programs (
+    user_id    INT UNSIGNED NOT NULL,
+    program_id INT UNSIGNED NOT NULL,
+    saved_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, program_id),
+    CONSTRAINT fk_usp_user    FOREIGN KEY (user_id)    REFERENCES users(id)    ON DELETE CASCADE,
+    CONSTRAINT fk_usp_program FOREIGN KEY (program_id) REFERENCES programs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Professionally-curated "these two routines go great together" pairings
+-- (RnD explore_routines.json "greatTogether"), surfaced in the Explore
+-- gallery so a user can add both programs to their list in one action.
+CREATE TABLE IF NOT EXISTS program_combos (
+    id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    collection_id SMALLINT UNSIGNED NOT NULL,
+    program_a_id  INT UNSIGNED NOT NULL,
+    program_b_id  INT UNSIGNED NOT NULL,
+    sort_order    SMALLINT UNSIGNED DEFAULT 0,
+    CONSTRAINT fk_combo_collection FOREIGN KEY (collection_id) REFERENCES program_collections(id) ON DELETE CASCADE,
+    CONSTRAINT fk_combo_program_a  FOREIGN KEY (program_a_id)  REFERENCES programs(id) ON DELETE CASCADE,
+    CONSTRAINT fk_combo_program_b  FOREIGN KEY (program_b_id)  REFERENCES programs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ── Workout Sessions & Set Tracking ───────────────────────────────────
 
 CREATE TABLE IF NOT EXISTS workout_sessions (
@@ -236,3 +263,5 @@ CREATE INDEX idx_program_days_program   ON program_days(program_id);
 CREATE INDEX idx_program_exercises_day  ON program_exercises(program_day_id);
 CREATE INDEX idx_workout_sets_session   ON workout_sets(session_id);
 CREATE INDEX idx_workout_sets_exercise  ON workout_sets(exercise_id);
+CREATE INDEX idx_program_combos_coll    ON program_combos(collection_id);
+CREATE INDEX idx_usp_program            ON user_saved_programs(program_id);

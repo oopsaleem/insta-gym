@@ -38,7 +38,12 @@
     "timesPerWeek": "{{count}}x/week",
     "loadError": "Failed to load the gallery",
     "loadErrorTitle": "Couldn't load the gallery",
-    "emptyTitle": "No routines available yet"
+    "emptyTitle": "No routines available yet",
+    "greatTogether": "Great Together",
+    "greatTogetherHint": "These routines are made to be combined. Add both to your programs in one tap.",
+    "addBothWorkouts": "Add Both Workouts",
+    "addedWorkouts": "Added",
+    "addWorkoutsError": "Could not add these workouts"
   },
   "exercises": {
     "title": "Exercise Library",
@@ -68,7 +73,12 @@
     "startError": "Could not start workout",
     "activeSessionExists": "You already have an active workout — finish or discard it first",
     "deleteError": "Could not delete program",
-    "viewProgram": "View program"
+    "viewProgram": "View program",
+    "addWorkout": "Add Workout",
+    "addedWorkout": "Added to My Programs",
+    "removeWorkout": "Remove",
+    "addWorkoutError": "Could not add this workout",
+    "removeWorkoutError": "Could not remove this workout"
   },
   "landing": {
     "badge": "Track. Lift. Progress.",
@@ -155,7 +165,8 @@
     "emptyDescription": "Create a program to start planning your training.",
     "deleteConfirmTitle": "Delete \"{{name}}\"?",
     "deleteConfirmDescription": "This can't be undone.",
-    "deleteConfirmAction": "Delete program"
+    "deleteConfirmAction": "Delete program",
+    "savedTag": "Saved routine"
   },
   "workout": {
     "finishWorkout": "Finish workout",

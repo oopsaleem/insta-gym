@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ChevronLeft, Trash2 } from 'lucide-react';
+import { Bookmark, BookmarkCheck, ChevronLeft, Trash2 } from 'lucide-react';
 import { apiFetch, exerciseImageUrl, ApiError } from '../api/client';
 import type { ProgramDay, ProgramDetail } from '../api/types';
 import { experienceBadge } from '../lib/experience';
@@ -45,6 +45,8 @@ export default function ProgramDetailPage() {
   const [error, setError] = useState('');
   const [startError, setStartError] = useState('');
   const [starting, setStarting] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     if (!programId) return;
@@ -79,6 +81,31 @@ export default function ProgramDetailPage() {
         setStartError(err instanceof ApiError ? err.message : t('programDetail.startError'));
       }
       setStarting(false);
+    }
+  }
+
+  async function toggleSave() {
+    if (!program) return;
+    setSaving(true);
+    setSaveError('');
+    try {
+      if (program.is_saved) {
+        await apiFetch('programs/unsave.php', { method: 'POST', body: { program_id: program.id } });
+        setProgram({ ...program, is_saved: false });
+      } else {
+        await apiFetch('programs/save.php', { method: 'POST', body: { program_ids: [program.id] } });
+        setProgram({ ...program, is_saved: true });
+      }
+    } catch (err) {
+      setSaveError(
+        err instanceof ApiError
+          ? err.message
+          : program.is_saved
+            ? t('programDetail.removeWorkoutError')
+            : t('programDetail.addWorkoutError')
+      );
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -146,6 +173,11 @@ export default function ProgramDetailPage() {
           <AlertTitle>{startError}</AlertTitle>
         </Alert>
       )}
+      {saveError && (
+        <Alert variant="destructive">
+          <AlertTitle>{saveError}</AlertTitle>
+        </Alert>
+      )}
 
       {program.days.length === 0 ? (
         <Empty className="border border-dashed border-border">
@@ -189,6 +221,18 @@ export default function ProgramDetailPage() {
           {starting ? <Spinner /> : null}
           {t('programDetail.start')}
         </Button>
+        {program.is_professional === true || program.is_professional === 1 ? (
+          <Button variant="outline" disabled={saving} onClick={toggleSave}>
+            {saving ? (
+              <Spinner />
+            ) : program.is_saved ? (
+              <BookmarkCheck data-icon="inline-start" />
+            ) : (
+              <Bookmark data-icon="inline-start" />
+            )}
+            {program.is_saved ? t('programDetail.removeWorkout') : t('programDetail.addWorkout')}
+          </Button>
+        ) : null}
         {!program.is_professional && (
           <AlertDialog>
             <AlertDialogTrigger render={<Button variant="outline" />}>

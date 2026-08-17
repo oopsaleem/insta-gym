@@ -38,7 +38,12 @@
     "timesPerWeek": "{{count}} مرات/أسبوع",
     "loadError": "فشل تحميل المعرض",
     "loadErrorTitle": "تعذّر تحميل المعرض",
-    "emptyTitle": "لا توجد برامج متاحة بعد"
+    "emptyTitle": "لا توجد برامج متاحة بعد",
+    "greatTogether": "تُكمّل بعضها",
+    "greatTogetherHint": "هذه الروتينات مصمَّمة لتُستخدم معًا. أضِف كليهما إلى برامجك بضغطة واحدة.",
+    "addBothWorkouts": "إضافة كلا التمرينين",
+    "addedWorkouts": "تمت الإضافة",
+    "addWorkoutsError": "تعذّرت إضافة هذين التمرينين"
   },
   "exercises": {
     "title": "مكتبة التمارين",
@@ -68,7 +73,12 @@
     "startError": "تعذّر بدء التمرين",
     "activeSessionExists": "لديك بالفعل تمرين نشط — أنهِه أو ألغِه أولًا",
     "deleteError": "تعذّر حذف البرنامج",
-    "viewProgram": "عرض البرنامج"
+    "viewProgram": "عرض البرنامج",
+    "addWorkout": "إضافة التمرين",
+    "addedWorkout": "أُضيف إلى برامجي",
+    "removeWorkout": "إزالة",
+    "addWorkoutError": "تعذّرت إضافة هذا التمرين",
+    "removeWorkoutError": "تعذّرت إزالة هذا التمرين"
   },
   "landing": {
     "badge": "تتبّع. ارفع. تقدّم.",
@@ -155,7 +165,8 @@
     "emptyDescription": "أنشئ برنامجًا لتبدأ في تخطيط تدريبك.",
     "deleteConfirmTitle": "حذف \"{{name}}\"؟",
     "deleteConfirmDescription": "لا يمكن التراجع عن هذا الإجراء.",
-    "deleteConfirmAction": "حذف البرنامج"
+    "deleteConfirmAction": "حذف البرنامج",
+    "savedTag": "روتين محفوظ"
   },
   "workout": {
     "finishWorkout": "إنهاء التمرين",
