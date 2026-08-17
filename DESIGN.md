@@ -101,6 +101,8 @@ A near-monochrome neutral palette (white/near-black surfaces, cool gray text and
 ### Named Rules
 **The One Accent Rule.** Iron Green appears only on primary actions and positive signals. It never decorates headers, backgrounds, or non-interactive chrome — its rarity is what makes "this button matters" legible at a glance mid-set.
 
+**Exception — Explore gallery card color.** Professional routine cards (`ProgramCard`, `ComboMini` in `ExplorePage.tsx`) carry a fixed 6-swatch content color sourced from the routine data itself (`programs.color`, 1-6: green/yellow/blue/purple/orange/pink-red — see `frontend/src/lib/routineColor.ts`), matching the source app's own gallery. This is data-driven category color, not a second interactive accent: it never appears on a button, control, or app chrome, and interactive/action color everywhere else stays Iron-Green-only. Text on these cards is pure black (`text-black`) rather than the theme's `card-foreground` token — the swatch is a fixed literal color independent of light/dark theme, and two of the six (`#8D5CCE`, `#D83C5E`) clear WCAG AA 4.5:1 only against true black, not the app's usual near-black neutral.
+
 ## Typography
 
 **Body/Display Font:** `Noto Sans Arabic Variable`, falling back to `Geist Variable`, then generic sans-serif — one variable font stack serves both English and Arabic so weight and rhythm stay consistent across languages.

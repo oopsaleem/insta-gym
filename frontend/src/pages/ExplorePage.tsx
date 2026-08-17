@@ -5,6 +5,8 @@ import { Check, Compass, Plus } from 'lucide-react';
 import { apiFetch, ApiError } from '../api/client';
 import type { ComboProgram, ExploreResponse, GalleryProgram, ProgramCollection, ProgramCombo } from '../api/types';
 import { experienceBadge } from '../lib/experience';
+import { routineColorHex } from '../lib/routineColor';
+import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/styles/base-nova/ui-rtl/card';
 import { Badge } from '@/styles/base-nova/ui-rtl/badge';
 import { Button } from '@/styles/base-nova/ui-rtl/button';
@@ -16,20 +18,33 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 function ProgramCard({ program }: { program: GalleryProgram }) {
   const { t } = useTranslation();
   const badge = experienceBadge(program.experience);
+  const color = routineColorHex(program.color);
   return (
-    <Link to={`/explore/programs/${program.id}`} className="block w-56 shrink-0 snap-start sm:w-64">
-      <Card className="h-full">
+    <Link
+      to={`/explore/programs/${program.id}`}
+      className="block w-56 shrink-0 snap-start rounded-xl outline-none sm:w-64 focus-visible:ring-2 focus-visible:ring-ring/50"
+    >
+      <Card
+        className={cn(
+          'h-full transition-colors',
+          color ? 'ring-black/10 hover:ring-black/25' : 'hover:bg-muted/70 hover:ring-foreground/20'
+        )}
+        style={color ? { backgroundColor: color } : undefined}
+      >
         <CardHeader className="gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <CardTitle className="truncate">{program.name}</CardTitle>
+            <CardTitle className={cn('truncate', color && 'text-black')}>{program.name}</CardTitle>
             {badge && (
-              <Badge variant={badge.variant} className="shrink-0">
+              <Badge
+                variant={badge.variant}
+                className={cn('shrink-0', color && 'border-transparent bg-black/15 text-black')}
+              >
                 {t(badge.labelKey)}
               </Badge>
             )}
           </div>
         </CardHeader>
-        <CardContent className="flex flex-col gap-1 text-sm text-muted-foreground">
+        <CardContent className={cn('flex flex-col gap-1 text-sm', color ? 'text-black' : 'text-muted-foreground')}>
           {program.description && <p className="line-clamp-2">{program.description}</p>}
           <span className="tabular-nums">
             {program.avg_duration_min ? t('explore.minPerDay', { count: program.avg_duration_min }) : null}
@@ -60,14 +75,22 @@ function CollectionRow({ collection }: { collection: ProgramCollection }) {
 function ComboMini({ program }: { program: ComboProgram }) {
   const { t } = useTranslation();
   const badge = experienceBadge(program.experience);
+  const color = routineColorHex(program.color);
   return (
     <Link
       to={`/explore/programs/${program.id}`}
-      className="flex min-w-0 flex-1 flex-col gap-1 rounded-lg bg-muted px-3 py-2 hover:bg-muted/70"
+      className={cn(
+        'flex min-w-0 flex-1 flex-col gap-1 rounded-lg px-3 py-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50',
+        color ? 'hover:brightness-95' : 'bg-muted hover:bg-muted/70'
+      )}
+      style={color ? { backgroundColor: color } : undefined}
     >
-      <span className="truncate text-sm font-medium">{program.name}</span>
+      <span className={cn('truncate text-sm font-medium', color && 'text-black')}>{program.name}</span>
       {badge && (
-        <Badge variant={badge.variant} className="w-fit">
+        <Badge
+          variant={badge.variant}
+          className={cn('w-fit', color && 'border-transparent bg-black/15 text-black')}
+        >
           {t(badge.labelKey)}
         </Badge>
       )}
@@ -106,9 +129,10 @@ function ComboCard({ combo }: { combo: ProgramCombo }) {
       </span>
       <Button
         size="sm"
-        variant={state === 'saved' ? 'secondary' : 'default'}
+        variant={state === 'saved' ? 'outline' : 'default'}
         disabled={state === 'saving' || state === 'saved'}
         onClick={addBoth}
+        className={state === 'saved' ? 'border-primary/30 bg-primary/10 text-primary disabled:opacity-100' : undefined}
       >
         {state === 'saving' && <Spinner />}
         {state === 'saved' ? (
