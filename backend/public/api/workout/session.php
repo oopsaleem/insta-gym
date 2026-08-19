@@ -38,7 +38,7 @@ unset($session['program_name'], $session['day_name']);
 
 $exNameCol = localized('e', 'name');
 // Exercise groups are ordered by the routine's own exercise order
-// (program_exercises.sort_order, i.e. RnD "idx" — see sql/schema.sql), not
+// (program_exercises.sort_order, i.e. RnD "idx" — see sql/01-schema.sql), not
 // alphabetically. Ad-hoc exercises added mid-session via add-exercise.php
 // have no program_exercise_id, so they sort after every routine exercise
 // (COALESCE sentinel) in the order they were added (ex_group_seq, the first

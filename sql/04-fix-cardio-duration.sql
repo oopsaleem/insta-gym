@@ -6,7 +6,7 @@
 -- as a single set with firstValue = suggested duration in *minutes* and
 -- secondValue = 0 (unused). Every other exercise in that dataset uses
 -- firstValue = number of sets, secondValue = target reps/seconds per set.
--- sql/seed.sql's import mapped firstValue -> repeat_count and
+-- sql/02-seed.sql's import mapped firstValue -> repeat_count and
 -- secondValue -> target_value uniformly for all exercises, which is correct
 -- for ordinary weight/rep exercises but turned "10 minutes of treadmill"
 -- into "10 sets of 0 seconds" for these type=4 cardio-machine entries.

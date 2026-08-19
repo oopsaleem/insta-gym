@@ -87,7 +87,7 @@ try {
             $peId = (int) $db->lastInsertId();
 
             // exercise_type: 0 external-load reps, 1 bodyweight timed interval, 2
-            // isometric hold, 4 cardio machine (see sql/schema.sql — only type 0
+            // isometric hold, 4 cardio machine (see sql/01-schema.sql — only type 0
             // logs reps). Weight only applies to type 0, and a cardio-machine set
             // is one continuous duration, not a set count — the client can't be
             // trusted to enforce either.

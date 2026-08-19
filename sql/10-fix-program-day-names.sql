@@ -7,13 +7,13 @@
 -- showed "Routine A"/"Routine B" even in Arabic.
 --
 -- Assumes program_days.name_ar already exists (added to the CREATE TABLE in
--- sql/schema.sql). A database initialized before that change needs a
+-- sql/01-schema.sql). A database initialized before that change needs a
 -- one-time `ALTER TABLE program_days ADD COLUMN name_ar VARCHAR(80) DEFAULT
 -- NULL;` first. Idempotent — a no-op once applied.
 --
 -- SET NAMES pins the session charset for this script regardless of how the
 -- invoking client was started (a client defaulting to latin1 would otherwise
--- double-encode these multi-byte UTF-8 literals on UPDATE — see sql/seed_ar.sql).
+-- double-encode these multi-byte UTF-8 literals on UPDATE — see sql/03-seed-ar.sql).
 SET NAMES utf8mb4;
 
 UPDATE program_days SET name_ar = 'الروتين أ' WHERE name = 'Routine A' AND name_ar IS NULL;

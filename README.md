@@ -10,7 +10,7 @@ and the full workout-session flow (start → log sets → finish → result).
 docker compose up --build
 ```
 
-- MySQL: `localhost:3306` (auto-seeded from `sql/schema.sql` + `sql/seed.sql`)
+- MySQL: `localhost:3306` (auto-seeded from `sql/01-schema.sql` + `sql/02-seed.sql`)
 - Backend API: http://localhost:8080 (each endpoint is `/api/<area>/<action>.php`)
 - Frontend: http://localhost:5173
 
@@ -22,8 +22,8 @@ a workout.
 **Database**
 
 ```bash
-mysql -u root -p < sql/schema.sql
-mysql -u root -p < sql/seed.sql
+mysql -u root -p < sql/01-schema.sql
+mysql -u root -p < sql/02-seed.sql
 ```
 
 **Backend**

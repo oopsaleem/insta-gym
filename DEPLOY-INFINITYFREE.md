@@ -15,7 +15,7 @@ session cookie.
 ```
 yoursite.infinityfreeapp.com/          → built React app (static files)
 yoursite.infinityfreeapp.com/api/...   → PHP backend (same endpoints as local dev)
-InfinityFree MySQL                     → same schema as sql/schema.sql
+InfinityFree MySQL                     → same schema as sql/01-schema.sql
 ```
 
 ## 1. Create the hosting account
@@ -63,9 +63,9 @@ foreign key to `exercises.id` fails on a collation mismatch. Recover with:
 1. Run `sql/fix-charset-infinityfree.sql` once via phpMyAdmin's SQL tab — it
    converts the tables that already exist to `utf8mb4_unicode_ci` and prints
    their collations at the end so you can confirm before moving on.
-2. Re-import `sql/schema.sql` (not the merged file) — `CREATE TABLE IF NOT
+2. Re-import `sql/01-schema.sql` (not the merged file) — `CREATE TABLE IF NOT
    EXISTS` skips the tables just fixed and creates the rest correctly.
-3. Import `sql/seed.sql` separately for the demo exercises.
+3. Import `sql/02-seed.sql` separately for the demo exercises.
 
 ## 3. Point the backend at the real database
 

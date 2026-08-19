@@ -9,16 +9,16 @@ services:
       - "3308:3306"
     volumes:
       - db_data:/var/lib/mysql
-      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
-      - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
-      - ./sql/seed_ar.sql:/docker-entrypoint-initdb.d/03-seed-ar.sql
-      - ./sql/fix_cardio_duration.sql:/docker-entrypoint-initdb.d/04-fix-cardio-duration.sql
-      - ./sql/add_routine_weekdays.sql:/docker-entrypoint-initdb.d/05-add-routine-weekdays.sql
-      - ./sql/remove_duplicate_programs.sql:/docker-entrypoint-initdb.d/06-remove-duplicate-programs.sql
-      - ./sql/fix_bodyweight_duration.sql:/docker-entrypoint-initdb.d/07-fix-bodyweight-duration.sql
-      - ./sql/fix_bodyweight_duration_logged_sets.sql:/docker-entrypoint-initdb.d/08-fix-bodyweight-duration-logged-sets.sql
-      - ./sql/fix_frozen_session_titles.sql:/docker-entrypoint-initdb.d/09-fix-frozen-session-titles.sql
-      - ./sql/fix_program_day_names.sql:/docker-entrypoint-initdb.d/10-fix-program-day-names.sql
+      - ./sql/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./sql/02-seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+      - ./sql/03-seed-ar.sql:/docker-entrypoint-initdb.d/03-seed-ar.sql
+      - ./sql/04-fix-cardio-duration.sql:/docker-entrypoint-initdb.d/04-fix-cardio-duration.sql
+      - ./sql/05-add-routine-weekdays.sql:/docker-entrypoint-initdb.d/05-add-routine-weekdays.sql
+      - ./sql/06-remove-duplicate-programs.sql:/docker-entrypoint-initdb.d/06-remove-duplicate-programs.sql
+      - ./sql/07-fix-bodyweight-duration.sql:/docker-entrypoint-initdb.d/07-fix-bodyweight-duration.sql
+      - ./sql/08-fix-bodyweight-duration-logged-sets.sql:/docker-entrypoint-initdb.d/08-fix-bodyweight-duration-logged-sets.sql
+      - ./sql/09-fix-frozen-session-titles.sql:/docker-entrypoint-initdb.d/09-fix-frozen-session-titles.sql
+      - ./sql/10-fix-program-day-names.sql:/docker-entrypoint-initdb.d/10-fix-program-day-names.sql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
       interval: 5s

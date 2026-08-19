@@ -55,7 +55,7 @@ try {
     )->execute([$name, $nameAr ?: null, $description ?: null, $descriptionAr ?: null, $id, $uid]);
 
     // Replace the exercise plan wholesale — cascades through program_days ->
-    // program_exercises -> program_exercise_sets (see sql/schema.sql).
+    // program_exercises -> program_exercise_sets (see sql/01-schema.sql).
     $db->prepare('DELETE FROM program_days WHERE program_id = ?')->execute([$id]);
 
     $insDay = $db->prepare('INSERT INTO program_days (program_id, day_index, name, note) VALUES (?,?,?,?)');
@@ -102,7 +102,7 @@ try {
             $peId = (int) $db->lastInsertId();
 
             // exercise_type: 0 external-load reps, 1 bodyweight timed interval, 2
-            // isometric hold, 4 cardio machine (see sql/schema.sql — only type 0
+            // isometric hold, 4 cardio machine (see sql/01-schema.sql — only type 0
             // logs reps). Weight only applies to type 0, and a cardio-machine set
             // is one continuous duration, not a set count — the client can't be
             // trusted to enforce either.

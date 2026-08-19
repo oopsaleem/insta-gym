@@ -1,4 +1,4 @@
--- Fix: sql/seed.sql duplicated 12 professional programs under the wrong
+-- Fix: sql/02-seed.sql duplicated 12 professional programs under the wrong
 -- collection. "From The Hip Up", "Top Top Top", "Up We Go", "Grow Up",
 -- "Pro Body", "Hard Top" belong to collection 7 (Upper Body) and
 -- "From The Hip Down", "Beginner Legs", "Lower and Intense",
