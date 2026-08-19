@@ -151,6 +151,7 @@ export interface ProgramExercise {
   rest_sec: number;
   notes: string | null;
   exercise_name: string;
+  exercise_type: number;
   logging_mode: LoggingMode;
   muscle_id: number;
   muscle_name: string;
@@ -163,6 +164,8 @@ export interface ProgramDay {
   day_index: number;
   name: string | null;
   note: string | null;
+  /** RnD routine "days" verbatim (e.g. "2,4,6"), 1=Sunday..7=Saturday. NULL for user-built programs. */
+  days_of_week: string | null;
   exercises: ProgramExercise[];
 }
 
@@ -170,6 +173,10 @@ export interface ProgramDetail {
   id: number;
   name: string;
   description: string | null;
+  name_en: string;
+  name_ar: string | null;
+  description_en: string | null;
+  description_ar: string | null;
   experience: number | null;
   avg_duration_min: number | null;
   times_per_week: number | null;
@@ -203,6 +210,7 @@ export interface WorkoutSet {
 export interface SessionExerciseGroup {
   exercise_id: number;
   exercise_name: string;
+  exercise_type: number;
   logging_mode: LoggingMode;
   two_sides: boolean;
   muscle_name: string;

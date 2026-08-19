@@ -167,7 +167,7 @@ export default function WorkoutResultPage() {
                     <TableCell className="tabular-nums">{set.rpe ?? t('common.dash')}</TableCell>
                     <TableCell>
                       {set.prs.length > 0 ? (
-                        <div className="flex flex-wrap items-center gap-1">
+                        <div className="flex flex-nowrap items-center gap-1">
                           <Trophy
                             className="size-3.5 shrink-0 text-primary dark:text-chart-3"
                             aria-hidden="true"

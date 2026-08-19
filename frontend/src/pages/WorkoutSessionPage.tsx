@@ -1,7 +1,7 @@
 import { KeyboardEvent, useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, Pause, Play, Plus, X } from 'lucide-react';
+import { Check, Pause, Play, Plus, Trash2, X } from 'lucide-react';
 import { apiFetch, ApiError } from '../api/client';
 import type { Exercise, ExerciseDetail, SessionDetail, WorkoutSet } from '../api/types';
 import { CountdownRing } from '../components/CountdownRing';
@@ -16,6 +16,17 @@ import { Skeleton } from '@/styles/base-nova/ui-rtl/skeleton';
 import { Spinner } from '@/styles/base-nova/ui-rtl/spinner';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/styles/base-nova/ui-rtl/empty';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/styles/base-nova/ui-rtl/table';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/styles/base-nova/ui-rtl/alert-dialog';
 
 type DraftSet = { weight: string; reps: string; rpe: string; duration: string };
 
@@ -293,6 +304,19 @@ export default function WorkoutSessionPage() {
     }
   }
 
+  async function discardWorkout() {
+    if (!session) return;
+    setBusy(true);
+    setActionError('');
+    try {
+      await apiFetch('workout/discard-session.php', { method: 'POST', body: { session_id: session.id } });
+      navigate('/');
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : t('workout.discardError'));
+      setBusy(false);
+    }
+  }
+
   if (!session && loadError) {
     return (
       <Empty className="border border-dashed border-border">
@@ -315,10 +339,30 @@ export default function WorkoutSessionPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-2">
         <h1 className="cn-font-heading truncate text-lg font-medium">{session.title || t('workout.workout')}</h1>
-        <Button disabled={busy} onClick={finishWorkout}>
-          {busy ? <Spinner /> : null}
-          {t('workout.finishWorkout')}
-        </Button>
+        <div className="flex shrink-0 gap-2">
+          <AlertDialog>
+            <AlertDialogTrigger render={<Button variant="ghost" disabled={busy} />}>
+              <Trash2 data-icon="inline-start" />
+              {t('workout.discard')}
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{t('workout.discardConfirmTitle')}</AlertDialogTitle>
+                <AlertDialogDescription>{t('workout.discardConfirmDescription')}</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                <AlertDialogAction variant="destructive" onClick={discardWorkout}>
+                  {t('workout.discardConfirmAction')}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+          <Button disabled={busy} onClick={finishWorkout}>
+            {busy ? <Spinner /> : null}
+            {t('workout.finishWorkout')}
+          </Button>
+        </div>
       </div>
 
       {actionError && (
@@ -374,7 +418,13 @@ export default function WorkoutSessionPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-10">{t('workout.set')}</TableHead>
-                    <TableHead>{t('workout.weightKg')}</TableHead>
+                    {/* exercise_type 0 (external-load reps) is the only type this
+                        table renders for (logging_mode 'reps') that also takes a
+                        weight — 1/2/4 all go through the duration branch above,
+                        but a custom exercise could still combine reps logging
+                        with a non-weighted type, so check exercise_type directly
+                        rather than assume every row here is external-load. */}
+                    {group.exercise_type === 0 && <TableHead>{t('workout.weightKg')}</TableHead>}
                     <TableHead>{t('workout.reps')}</TableHead>
                     <TableHead>{t('workout.rpe')}</TableHead>
                     <TableHead className="w-16" />
@@ -386,25 +436,27 @@ export default function WorkoutSessionPage() {
                     return (
                       <TableRow key={set.id} className={set.is_logged ? 'bg-primary/5' : undefined}>
                         <TableCell className="tabular-nums">{set.set_number}</TableCell>
-                        <TableCell>
-                          <Input
-                            type="number"
-                            inputMode="decimal"
-                            min={0}
-                            step="0.5"
-                            className="w-20"
-                            value={d.weight}
-                            onChange={(e) => updateDraft(set.id, { weight: e.target.value })}
-                            onBlur={() => logSet(set)}
-                            onKeyDown={blurOnEnter}
-                          />
-                        </TableCell>
+                        {group.exercise_type === 0 && (
+                          <TableCell>
+                            <Input
+                              type="number"
+                              inputMode="decimal"
+                              min={0}
+                              step="0.5"
+                              className="w-16"
+                              value={d.weight}
+                              onChange={(e) => updateDraft(set.id, { weight: e.target.value })}
+                              onBlur={() => logSet(set)}
+                              onKeyDown={blurOnEnter}
+                            />
+                          </TableCell>
+                        )}
                         <TableCell>
                           <Input
                             type="number"
                             inputMode="numeric"
                             min={0}
-                            className="w-16"
+                            className="w-14"
                             value={d.reps}
                             onChange={(e) => updateDraft(set.id, { reps: e.target.value })}
                             onBlur={() => logSet(set)}
@@ -418,7 +470,7 @@ export default function WorkoutSessionPage() {
                             min={0}
                             max={10}
                             step="0.5"
-                            className="w-16"
+                            className="w-10"
                             value={d.rpe}
                             onChange={(e) => updateDraft(set.id, { rpe: e.target.value })}
                             onBlur={() => logSet(set)}

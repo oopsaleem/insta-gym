@@ -12,29 +12,48 @@ if (!$id) {
 }
 
 $db = getDB();
+// Same derived-title fallback as workout/session.php: title is only a stored
+// override, otherwise re-derived from the program/day names at read time so
+// it follows the current locale.
+$progNameCol = localized('p', 'name');
+$dayNameCol = localized('pd', 'name');
 $stmt = $db->prepare(
-    'SELECT id, title, session_date, started_at, finished_at, notes
-     FROM workout_sessions WHERE id = ? AND user_id = ?'
+    "SELECT s.id, s.title, s.session_date, s.started_at, s.finished_at, s.notes,
+            {$progNameCol} AS program_name, {$dayNameCol} AS day_name
+     FROM workout_sessions s
+     LEFT JOIN programs p ON p.id = s.program_id
+     LEFT JOIN program_days pd ON pd.id = s.program_day_id
+     WHERE s.id = ? AND s.user_id = ?"
 );
 $stmt->execute([$id, $uid]);
 $session = $stmt->fetch();
 if (!$session) {
     json_error('workout.session_not_found', 404);
 }
+
+$derivedTitle = $session['day_name'] ? "{$session['program_name']} — {$session['day_name']}" : $session['program_name'];
+$session['title'] = $session['title'] ?: $derivedTitle;
+unset($session['program_name'], $session['day_name']);
+
 if (!$session['finished_at']) {
     json_error('workout.session_not_finished_yet', 409);
 }
 
 $exNameCol = localized('e', 'name');
+// Same ordering as workout/session.php — routine order (sort_order/idx), not
+// alphabetical; ad-hoc exercises sort after, by when they were added.
 $setsStmt = $db->prepare(
     "SELECT ws.id, ws.exercise_id, ws.set_number, ws.is_warmup, ws.is_logged,
             ws.weight_kg, ws.reps, ws.duration_sec, ws.rpe, ws.one_rm, ws.volume,
-            {$exNameCol} AS exercise_name, e.logging_mode, m.name AS muscle_name
+            {$exNameCol} AS exercise_name, e.logging_mode, m.name AS muscle_name,
+            COALESCE(pe.sort_order, 32767) AS ex_sort_order,
+            MIN(ws.id) OVER (PARTITION BY ws.exercise_id) AS ex_group_seq
      FROM workout_sets ws
      JOIN exercises e ON e.id = ws.exercise_id
      JOIN muscles m ON m.id = e.muscle_id
+     LEFT JOIN program_exercises pe ON pe.id = ws.program_exercise_id
      WHERE ws.session_id = ? AND ws.is_logged = 1
-     ORDER BY e.name, ws.is_warmup DESC, ws.set_number ASC"
+     ORDER BY ex_sort_order ASC, ex_group_seq ASC, ws.is_warmup DESC, ws.set_number ASC"
 );
 $setsStmt->execute([$id]);
 $sets = $setsStmt->fetchAll();

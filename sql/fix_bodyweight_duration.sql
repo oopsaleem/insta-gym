@@ -1,0 +1,18 @@
+-- Fix: exercise_type 1 (bodyweight) was seeded with logging_mode='reps',
+-- but RnD circuits every type-1 exercise as a fixed-duration station, not a
+-- rep target — e.g. every exercise in the "7 Minute Workout" collection
+-- (Jumping Jack, Squat, Crunch, Push Up, Bridge, Bench Dips, ...) is set to
+-- exactly secondValue=30 regardless of exercise, which only makes sense as
+-- "30 seconds," not "30 reps" (a uniform rep target across such different
+-- movements wouldn't reflect their differing difficulty).
+--
+-- This mislabeling made every type-1 exercise show a reps/weight table
+-- instead of the countdown-timer duration UI in the workout session page
+-- (frontend/src/pages/WorkoutSessionPage.tsx branches on logging_mode), and
+-- log-set.php/start-session.php store its target/logged value in `reps`
+-- instead of `duration_sec`. No other column changes: program_exercise_sets
+-- already just carries the raw RnD secondValue through unchanged — only the
+-- interpretation of that number (reps vs. seconds) was wrong.
+--
+-- Idempotent — a no-op once applied.
+UPDATE exercises SET logging_mode = 'duration' WHERE exercise_type = 1 AND logging_mode = 'reps';

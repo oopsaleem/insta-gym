@@ -142,6 +142,23 @@
   -webkit-mask-image: linear-gradient(to left, black calc(100% - 2.5rem), transparent 100%);
 }
 
+/* "Great Together" combo card: on a successful Add Both Workouts, the
+   card's own resting ring — this system's only depth signal, see the
+   No-Shadow Rule in DESIGN.md — flashes to Iron Green and settles back to
+   its usual neutral tone. The confirmation reuses the system's structural
+   depth mechanic instead of importing a foreign glow or shadow. */
+@keyframes combo-confirm-ring {
+  from {
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+  to {
+    box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent);
+  }
+}
+.combo-confirm-ring {
+  animation: combo-confirm-ring 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Dialog/drawer/dropdown enter-exit transforms and the skeleton pulse are
      decorative; cut them to near-instant. The spinner keeps rotating (it is
@@ -153,6 +170,12 @@
   .animate-pulse {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  /* Purely chromatic (no spatial movement) and confirms a real action, so it
+     stays — just shorter, per "gentler, not disabled". */
+  .combo-confirm-ring {
+    animation-duration: 300ms;
   }
 
   html {

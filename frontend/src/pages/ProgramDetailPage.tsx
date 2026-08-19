@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Bookmark, BookmarkCheck, ChevronLeft, Trash2 } from 'lucide-react';
+import { Bookmark, BookmarkCheck, CalendarDays, ChevronLeft, Pencil, Trash2 } from 'lucide-react';
 import { apiFetch, exerciseImageUrl, ApiError } from '../api/client';
 import type { ProgramDay, ProgramDetail } from '../api/types';
 import { experienceBadge } from '../lib/experience';
+import { weekdayLabelKeys } from '../lib/weekdays';
+import { ProgramForm } from '../components/ProgramForm';
 import { Button } from '@/styles/base-nova/ui-rtl/button';
 import { Badge } from '@/styles/base-nova/ui-rtl/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/styles/base-nova/ui-rtl/card';
@@ -47,6 +49,7 @@ export default function ProgramDetailPage() {
   const [starting, setStarting] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const load = useCallback(async () => {
     if (!programId) return;
@@ -144,6 +147,33 @@ export default function ProgramDetailPage() {
 
   const backTo = program.is_professional ? '/explore' : '/programs';
 
+  if (editing) {
+    return (
+      <div className="flex flex-col gap-6">
+        <Button variant="ghost" className="w-fit" onClick={() => setEditing(false)}>
+          <ChevronLeft data-icon="inline-start" />
+          {t('common.back')}
+        </Button>
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('programs.editProgram')}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ProgramForm
+              mode="edit"
+              program={program}
+              onCancel={() => setEditing(false)}
+              onSuccess={async () => {
+                setEditing(false);
+                await load();
+              }}
+            />
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <Button variant="ghost" className="w-fit" render={<Link to={backTo} />}>
@@ -198,6 +228,18 @@ export default function ProgramDetailPage() {
           )}
           {program.days.map((d) => (
             <TabsContent key={d.id} value={String(d.id)} className="flex flex-col gap-3">
+              {d.days_of_week && (
+                <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <CalendarDays className="size-4 shrink-0" />
+                  <span>
+                    {t('programDetail.suggestedDays', {
+                      days: weekdayLabelKeys(d.days_of_week)
+                        .map((key) => t(key))
+                        .join(t('programDetail.daysSeparator')),
+                    })}
+                  </span>
+                </div>
+              )}
               {d.exercises.map((ex) => (
                 <Card key={ex.id} className="flex-row items-center gap-3 py-2.5">
                   <div className="size-14 shrink-0 overflow-hidden rounded-lg bg-muted">
@@ -233,6 +275,12 @@ export default function ProgramDetailPage() {
             {program.is_saved ? t('programDetail.removeWorkout') : t('programDetail.addWorkout')}
           </Button>
         ) : null}
+        {!program.is_professional && (
+          <Button variant="outline" onClick={() => setEditing(true)}>
+            <Pencil data-icon="inline-start" />
+            {t('programs.editProgram')}
+          </Button>
+        )}
         {!program.is_professional && (
           <AlertDialog>
             <AlertDialogTrigger render={<Button variant="outline" />}>

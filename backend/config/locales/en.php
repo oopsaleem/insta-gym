@@ -24,6 +24,7 @@ return [
     'programs.exercises_required' => 'Add at least one exercise to the program',
     'programs.exercises_invalid' => 'One or more exercises do not exist',
     'programs.create_failed' => 'Could not create program',
+    'programs.update_failed' => 'Could not update program',
     'programs.not_found' => 'Program not found',
     'programs.missing_program_ids' => 'No programs specified',
 

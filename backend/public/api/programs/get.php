@@ -18,6 +18,7 @@ $collNameCol = localized('c', 'name');
 $stmt = $db->prepare(
     "SELECT p.id, {$progNameCol} AS name, {$progDescCol} AS description, p.experience, p.avg_duration_min, p.times_per_week,
             p.color, p.is_professional, p.collection_id, {$collNameCol} AS collection_name,
+            p.name AS name_en, p.name_ar, p.description AS description_en, p.description_ar,
             p.created_at, p.updated_at,
             EXISTS(SELECT 1 FROM user_saved_programs usp WHERE usp.program_id = p.id AND usp.user_id = ?) AS is_saved
      FROM programs p
@@ -30,14 +31,15 @@ if (!$program) {
     json_error('programs.not_found', 404);
 }
 
-$dayStmt = $db->prepare('SELECT id, day_index, name, note FROM program_days WHERE program_id = ? ORDER BY day_index');
+$dayNameCol = localized('program_days', 'name');
+$dayStmt = $db->prepare("SELECT id, day_index, {$dayNameCol} AS name, note, days_of_week FROM program_days WHERE program_id = ? ORDER BY day_index");
 $dayStmt->execute([$id]);
 $days = $dayStmt->fetchAll();
 
 $exNameCol = localized('e', 'name');
 $peStmt = $db->prepare(
     "SELECT pe.id, pe.exercise_id, pe.sort_order, pe.rest_sec, pe.notes,
-            {$exNameCol} AS exercise_name, e.logging_mode, e.muscle_id, m.name AS muscle_name,
+            {$exNameCol} AS exercise_name, e.exercise_type, e.logging_mode, e.muscle_id, m.name AS muscle_name,
             (SELECT ei.filename FROM exercise_images ei
              WHERE ei.exercise_id = e.id ORDER BY ei.sort_order LIMIT 1) AS thumbnail
      FROM program_exercises pe

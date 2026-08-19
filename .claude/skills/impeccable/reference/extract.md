@@ -31,7 +31,7 @@ Create a systematic plan:
 - **Naming conventions**: Component names, token names, prop names that match existing patterns
 - **Migration path**: How to refactor existing uses to consume the new shared versions
 
-**IMPORTANT**: Design systems grow incrementally. Extract what is clearly reusable now, not everything that might someday be reusable.
+**IMPORTANT**: Design systems grow incrementally. Extract what is clearly reusable now, not everything that might someRoutine Be reusable.
 
 ## Step 4: Extract & Enrich
 

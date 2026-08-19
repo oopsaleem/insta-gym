@@ -25,9 +25,12 @@ CREATE TABLE IF NOT EXISTS exercises (
     slug            VARCHAR(200) NOT NULL UNIQUE,
     name            VARCHAR(160) NOT NULL,
     name_ar         VARCHAR(160) DEFAULT NULL,        -- RnD exercises-ar.json "name"; NULL falls back to `name`
-    -- exercise_type: 0 external-load reps (barbell/dumbbell/machine), 1 bodyweight reps,
-    -- 2 isometric hold, 3 conditioning interval (sled/battle rope), 4 cardio machine.
+    -- exercise_type: 0 external-load reps (barbell/dumbbell/machine), 1 bodyweight timed
+    -- interval (e.g. Jumping Jack, Push Up, Plank — RnD circuits these as fixed-duration
+    -- stations, not rep targets), 2 isometric hold, 3 conditioning interval (sled/battle
+    -- rope), 4 cardio machine.
     exercise_type   TINYINT UNSIGNED NOT NULL,
+    -- logging_mode: 'reps' only for type 0; every other type (1, 2, 4) logs duration_sec.
     logging_mode    ENUM('reps','duration') NOT NULL, -- derived from exercise_type at import time
     experience      TINYINT UNSIGNED NOT NULL DEFAULT 1, -- 1 beginner/intermediate, 2 advanced
     gym_required    TINYINT(1) NOT NULL DEFAULT 0,
@@ -135,11 +138,13 @@ CREATE TABLE IF NOT EXISTS programs (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS program_days (
-    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    program_id  INT UNSIGNED NOT NULL,
-    day_index   TINYINT UNSIGNED NOT NULL DEFAULT 0,
-    name        VARCHAR(80) DEFAULT NULL,          -- e.g. "Day A", "Upper Body"
-    note        TEXT,
+    id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    program_id    INT UNSIGNED NOT NULL,
+    day_index     TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    name          VARCHAR(80) DEFAULT NULL,          -- e.g. "Routine A", "Upper Body"
+    name_ar       VARCHAR(80) DEFAULT NULL,          -- NULL falls back to `name` (see localized() in backend/config/i18n.php)
+    note          TEXT,
+    days_of_week  VARCHAR(20) DEFAULT NULL,          -- RnD routine "days" verbatim (e.g. "2,4,6"), 1=Sunday..7=Saturday; formatted client-side so it localizes. NULL for user-built programs, which have no fixed weekly schedule
     CONSTRAINT fk_pd_program FOREIGN KEY (program_id) REFERENCES programs(id) ON DELETE CASCADE,
     UNIQUE KEY uq_program_day (program_id, day_index)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

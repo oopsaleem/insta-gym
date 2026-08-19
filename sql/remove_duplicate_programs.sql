@@ -1,0 +1,15 @@
+-- Fix: sql/seed.sql duplicated 12 professional programs under the wrong
+-- collection. "From The Hip Up", "Top Top Top", "Up We Go", "Grow Up",
+-- "Pro Body", "Hard Top" belong to collection 7 (Upper Body) and
+-- "From The Hip Down", "Beginner Legs", "Lower and Intense",
+-- "Legs and Lower Back", "Pro Bottom", "Hard Legs" belong to collection 6
+-- (Lower Body) — each also exists correctly there (program ids 36-47). The
+-- bad copies were re-inserted a second time under collection 2 (Full Body)
+-- as program ids 134-145.
+--
+-- Deleting them cascades through program_days, program_exercises, and
+-- program_exercise_sets (ON DELETE CASCADE), and through any
+-- user_saved_programs/program_combos rows that reference the bad ids
+-- (also ON DELETE CASCADE) — the correct copies (ids 36-47) are untouched.
+-- Idempotent — a no-op once applied.
+DELETE FROM programs WHERE id BETWEEN 134 AND 145 AND collection_id = 2;

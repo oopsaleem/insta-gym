@@ -25,15 +25,14 @@ if ($activeSession) {
 }
 
 // Verify accessibility: a professional (gallery) program, or one owned by this user.
-$progNameCol = localized('programs', 'name');
-$prog = $db->prepare("SELECT id, {$progNameCol} AS name FROM programs WHERE id = ? AND (is_professional = 1 OR user_id = ?)");
+$prog = $db->prepare('SELECT id FROM programs WHERE id = ? AND (is_professional = 1 OR user_id = ?)');
 $prog->execute([$pid, $uid]);
 $program = $prog->fetch();
 if (!$program) {
     json_error('programs.not_found', 404);
 }
 
-$dayStmt = $db->prepare('SELECT id, name FROM program_days WHERE program_id = ? ORDER BY day_index');
+$dayStmt = $db->prepare('SELECT id FROM program_days WHERE program_id = ? ORDER BY day_index');
 $dayStmt->execute([$pid]);
 $days = $dayStmt->fetchAll();
 if (!$days) {
@@ -79,17 +78,27 @@ $settings = $setStmt->fetch() ?: ['autofill_exercises' => 1];
 
 $db->beginTransaction();
 try {
+    // title is left NULL rather than baked in here: it's derived fresh from
+    // programs/program_days (current locale) every time the session is read
+    // (see workout/session.php, workout/result.php, dashboard/summary.php) —
+    // a frozen string would keep showing whatever language was active when
+    // the workout was started, even after switching the app's language.
     $db->prepare(
         'INSERT INTO workout_sessions (user_id, program_id, program_day_id, title, session_date, started_at)
-         VALUES (?, ?, ?, ?, CURDATE(), NOW())'
-    )->execute([$uid, $pid, $day['id'], $day['name'] ? "{$program['name']} — {$day['name']}" : $program['name']]);
+         VALUES (?, ?, ?, NULL, CURDATE(), NOW())'
+    )->execute([$uid, $pid, $day['id']]);
     $sid = (int) $db->lastInsertId();
 
+    // Scoped to this same program: autofilling from, say, a soccer warm-up's
+    // Plank into an unrelated HIIT program's Plank replaced that program's
+    // own prescribed set count and targets with whatever was last logged
+    // anywhere this exercise appeared, which reads as random/wrong rather
+    // than "did more/less than last time."
     $lastSessStmt = $db->prepare(
         'SELECT wsess.id FROM workout_sessions wsess
          JOIN workout_sets ws2 ON ws2.session_id = wsess.id
-         WHERE ws2.exercise_id = ? AND wsess.user_id = ? AND wsess.finished_at IS NOT NULL
-           AND ws2.is_logged = 1
+         WHERE ws2.exercise_id = ? AND wsess.user_id = ? AND wsess.program_id = ?
+           AND wsess.finished_at IS NOT NULL AND ws2.is_logged = 1
          ORDER BY wsess.session_date DESC, wsess.id DESC
          LIMIT 1'
     );
@@ -109,7 +118,7 @@ try {
     foreach ($peList as $pe) {
         $prevSets = [];
         if (!empty($settings['autofill_exercises'])) {
-            $lastSessStmt->execute([$pe['exercise_id'], $uid]);
+            $lastSessStmt->execute([$pe['exercise_id'], $uid, $pid]);
             $lastSessId = $lastSessStmt->fetchColumn();
             if ($lastSessId) {
                 $prevSetStmt->execute([$lastSessId, $pe['exercise_id']]);

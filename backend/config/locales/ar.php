@@ -24,6 +24,7 @@ return [
     'programs.exercises_required' => 'أضف تمرينًا واحدًا على الأقل إلى البرنامج',
     'programs.exercises_invalid' => 'تمرين واحد أو أكثر غير موجود',
     'programs.create_failed' => 'تعذّر إنشاء البرنامج',
+    'programs.update_failed' => 'تعذّر تحديث البرنامج',
     'programs.not_found' => 'البرنامج غير موجود',
     'programs.missing_program_ids' => 'لم يتم تحديد أي برامج',
 

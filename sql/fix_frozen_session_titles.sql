@@ -1,0 +1,15 @@
+-- Fix: workout_sessions.title was baked in once at start-session.php time as
+-- "<program name> — <day name>" in whatever locale was active that request,
+-- and workout/session.php, workout/result.php, and dashboard/summary.php's
+-- recent-workout list just displayed that frozen string — so switching the
+-- app's language afterward never updated an already-started/finished
+-- session's title (e.g. always showed the English program name even in
+-- Arabic).
+--
+-- start-session.php now stores title=NULL and leaves it to be derived fresh
+-- from programs/program_days (current locale) on every read — see
+-- workout/session.php and workout/result.php. No frontend code path has ever
+-- sent a custom title to finish-session.php (grep frontend/src), so every
+-- existing title is one of these frozen auto-generated strings — safe to
+-- clear and let it re-derive. Idempotent — a no-op once applied.
+UPDATE workout_sessions SET title = NULL WHERE title IS NOT NULL;

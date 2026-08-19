@@ -10,11 +10,16 @@ $uid  = current_user()['id'];
 $body = json_body();
 
 $name        = trim((string) ($body['name'] ?? ''));
+$nameAr      = trim((string) ($body['name_ar'] ?? ''));
 $description = trim((string) ($body['description'] ?? ''));
+$descriptionAr = trim((string) ($body['description_ar'] ?? ''));
 $days        = is_array($body['days'] ?? null) ? $body['days'] : [];
 
 if ($name === '' || strlen($name) > 160) {
     json_error('programs.name_required', 422, ['field' => 'name']);
+}
+if (strlen($nameAr) > 160) {
+    json_error('programs.name_required', 422, ['field' => 'name_ar']);
 }
 
 // Normalize + validate: at least one day with at least one exercise.
@@ -33,9 +38,9 @@ $db = getDB();
 $db->beginTransaction();
 try {
     $db->prepare(
-        'INSERT INTO programs (user_id, collection_id, name, description, is_professional)
-         VALUES (?, NULL, ?, ?, 0)'
-    )->execute([$uid, $name, $description ?: null]);
+        'INSERT INTO programs (user_id, collection_id, name, name_ar, description, description_ar, is_professional)
+         VALUES (?, NULL, ?, ?, ?, ?, 0)'
+    )->execute([$uid, $name, $nameAr ?: null, $description ?: null, $descriptionAr ?: null]);
     $programId = (int) $db->lastInsertId();
 
     $insDay = $db->prepare('INSERT INTO program_days (program_id, day_index, name, note) VALUES (?,?,?,?)');
@@ -47,7 +52,7 @@ try {
         'INSERT INTO program_exercise_sets (program_exercise_id, set_index, repeat_count, target_value, target_weight_kg)
          VALUES (?,?,?,?,?)'
     );
-    $checkEx = $db->prepare('SELECT id FROM exercises WHERE id = ?');
+    $checkEx = $db->prepare('SELECT exercise_type FROM exercises WHERE id = ?');
 
     $dayIndex = 0;
     foreach ($days as $day) {
@@ -69,9 +74,11 @@ try {
                 continue;
             }
             $checkEx->execute([$exerciseId]);
-            if (!$checkEx->fetchColumn()) {
+            $exerciseType = $checkEx->fetchColumn();
+            if ($exerciseType === false) {
                 continue;
             }
+            $exerciseType = (int) $exerciseType;
 
             $restSec = isset($ex['rest_sec']) && $ex['rest_sec'] !== '' ? (int) $ex['rest_sec'] : 60;
             $notes   = isset($ex['notes']) ? trim((string) $ex['notes']) : null;
@@ -79,9 +86,16 @@ try {
             $insPe->execute([$dayId, $exerciseId, $order++, $restSec, $notes ?: null]);
             $peId = (int) $db->lastInsertId();
 
-            $targetSets   = isset($ex['target_sets']) ? max(1, (int) $ex['target_sets']) : 3;
+            // exercise_type: 0 external-load reps, 1 bodyweight timed interval, 2
+            // isometric hold, 4 cardio machine (see sql/schema.sql — only type 0
+            // logs reps). Weight only applies to type 0, and a cardio-machine set
+            // is one continuous duration, not a set count — the client can't be
+            // trusted to enforce either.
+            $targetSets   = $exerciseType === 4 ? 1 : (isset($ex['target_sets']) ? max(1, (int) $ex['target_sets']) : 3);
             $targetValue  = isset($ex['target_value']) && $ex['target_value'] !== '' ? (int) $ex['target_value'] : null;
-            $targetWeight = isset($ex['target_weight_kg']) && $ex['target_weight_kg'] !== '' ? (float) $ex['target_weight_kg'] : null;
+            $targetWeight = $exerciseType === 0 && isset($ex['target_weight_kg']) && $ex['target_weight_kg'] !== ''
+                ? (float) $ex['target_weight_kg']
+                : null;
 
             $insSet->execute([$peId, 0, $targetSets, $targetValue, $targetWeight]);
         }

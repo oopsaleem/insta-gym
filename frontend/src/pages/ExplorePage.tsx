@@ -26,7 +26,7 @@ function ProgramCard({ program }: { program: GalleryProgram }) {
     >
       <Card
         className={cn(
-          'h-full transition-colors',
+          'h-full transition-all',
           color ? 'ring-black/10 hover:ring-black/25' : 'hover:bg-muted/70 hover:ring-foreground/20'
         )}
         style={color ? { backgroundColor: color } : undefined}
@@ -78,7 +78,7 @@ function ComboMini({ program }: { program: ComboProgram }) {
     <Link
       to={`/explore/programs/${program.id}`}
       className={cn(
-        'flex min-w-0 flex-1 flex-col gap-1 rounded-lg px-3 py-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50',
+        'flex min-w-0 flex-1 flex-col gap-1 rounded-lg px-3 py-2 outline-none transition-all focus-visible:ring-2 focus-visible:ring-ring/50',
         color ? 'hover:brightness-95' : 'bg-muted hover:bg-muted/70'
       )}
       style={color ? { backgroundColor: color } : undefined}
@@ -108,7 +108,7 @@ function ComboCard({ combo }: { combo: ProgramCombo }) {
   }
 
   return (
-    <Card className="flex flex-col gap-3 p-3">
+    <Card className={cn('flex flex-col gap-3 p-3', state === 'saved' && 'combo-confirm-ring')}>
       <div className="flex items-stretch gap-2 flex-col">
         <ComboMini program={combo.program_a} />
         <Plus className="size-4 shrink-0 self-center text-muted-foreground" />
@@ -148,7 +148,11 @@ function ComboCard({ combo }: { combo: ProgramCombo }) {
           t('explore.addBothWorkouts')
         )}
       </Button>
-      {state === 'error' && <span className="text-xs text-destructive">{t('explore.addWorkoutsError')}</span>}
+      {state === 'error' && (
+        <span className="animate-in fade-in-0 slide-in-from-top-1 text-xs text-destructive duration-200">
+          {t('explore.addWorkoutsError')}
+        </span>
+      )}
     </Card>
   );
 }
@@ -200,11 +204,11 @@ export default function ExplorePage() {
   const allEmpty = [...data.collections, ...data.sports].every((c) => c.programs.length === 0);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 animate-in fade-in-0 duration-300">
       <h1 className="cn-font-heading text-lg font-medium">{t('explore.title')}</h1>
 
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="animate-in fade-in-0 slide-in-from-top-1 duration-200">
           <AlertTitle>{error}</AlertTitle>
         </Alert>
       )}
