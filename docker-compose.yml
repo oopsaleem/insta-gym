@@ -1,38 +1,38 @@
 services:
-  mysql:
-    image: mysql:8.0
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: instagym
-    ports:
-      - "3308:3306"
-    volumes:
-      - db_data:/var/lib/mysql
-      - ./sql/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
-      - ./sql/02-seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
-      - ./sql/03-seed-ar.sql:/docker-entrypoint-initdb.d/03-seed-ar.sql
-      - ./sql/04-fix-cardio-duration.sql:/docker-entrypoint-initdb.d/04-fix-cardio-duration.sql
-      - ./sql/05-add-routine-weekdays.sql:/docker-entrypoint-initdb.d/05-add-routine-weekdays.sql
-      - ./sql/06-remove-duplicate-programs.sql:/docker-entrypoint-initdb.d/06-remove-duplicate-programs.sql
-      - ./sql/07-fix-bodyweight-duration.sql:/docker-entrypoint-initdb.d/07-fix-bodyweight-duration.sql
-      - ./sql/08-fix-bodyweight-duration-logged-sets.sql:/docker-entrypoint-initdb.d/08-fix-bodyweight-duration-logged-sets.sql
-      - ./sql/09-fix-frozen-session-titles.sql:/docker-entrypoint-initdb.d/09-fix-frozen-session-titles.sql
-      - ./sql/10-fix-program-day-names.sql:/docker-entrypoint-initdb.d/10-fix-program-day-names.sql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+  # MySQL service removed - using shared MySQL container instead
+  # mysql:
+  #   image: mysql:8.0
+  #   restart: unless-stopped
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: root
+  #     MYSQL_DATABASE: instagym
+  #   ports:
+  #     - "3308:3306"
+  #   volumes:
+  #     - db_data:/var/lib/mysql
+  #     - ./sql/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+  #     - ./sql/02-seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+  #     - ./sql/03-seed-ar.sql:/docker-entrypoint-initdb.d/03-seed-ar.sql
+  #     - ./sql/04-fix-cardio-duration.sql:/docker-entrypoint-initdb.d/04-fix-cardio-duration.sql
+  #     - ./sql/05-add-routine-weekdays.sql:/docker-entrypoint-initdb.d/05-add-routine-weekdays.sql
+  #     - ./sql/06-remove-duplicate-programs.sql:/docker-entrypoint-initdb.d/06-remove-duplicate-programs.sql
+  #     - ./sql/07-fix-bodyweight-duration.sql:/docker-entrypoint-initdb.d/07-fix-bodyweight-duration.sql
+  #     - ./sql/08-fix-bodyweight-duration-logged-sets.sql:/docker-entrypoint-initdb.d/08-fix-bodyweight-duration-logged-sets.sql
+  #     - ./sql/09-fix-frozen-session-titles.sql:/docker-entrypoint-initdb.d/09-fix-frozen-session-titles.sql
+  #     - ./sql/10-fix-program-day-names.sql:/docker-entrypoint-initdb.d/10-fix-program-day-names.sql
+  #   healthcheck:
+  #     test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 10
 
   backend:
     build:
       context: ./backend
+    container_name: instagym-backend  # Change 'your-project' to your project name
     restart: unless-stopped
-    depends_on:
-      mysql:
-        condition: service_healthy
     environment:
+      # Using shared MySQL container
       DB_HOST: mysql
       DB_PORT: 3306
       DB_NAME: instagym
@@ -49,35 +49,47 @@ services:
       - ./backend/public:/app/public
       - ./backend/config:/app/public/config
     ports:
-      - "8090:8080"
+      - "8087:8080"
+    networks:
+      - shared-network  # Must match the shared network name
 
   frontend:
     build:
       context: ./frontend
+    container_name: instagym-frontend  # Change 'your-project' to your project name
     restart: unless-stopped
     depends_on:
       - backend
     environment:
-      VITE_API_URL: http://localhost:8090/api
+      VITE_API_URL: http://localhost:8087/api
     volumes:
       - ./frontend:/app
       - /app/node_modules
     ports:
       - "5180:5173"
+    networks:
+      - shared-network  # Must match the shared network name
 
-  phpmyadmin:
-    image: phpmyadmin/phpmyadmin:latest
-    restart: unless-stopped
-    depends_on:
-      mysql:
-        condition: service_healthy
-    environment:
-      PMA_HOST: mysql
-      PMA_PORT: 3306
-      PMA_USER: root
-      PMA_PASSWORD: root
-    ports:
-      - "8091:80"
+  # phpMyAdmin service removed - using shared phpMyAdmin container instead
+  # phpmyadmin:
+  #   image: phpmyadmin/phpmyadmin:latest
+  #   restart: unless-stopped
+  #   depends_on:
+  #     mysql:
+  #       condition: service_healthy
+  #   environment:
+  #     PMA_HOST: mysql
+  #     PMA_PORT: 3306
+  #     PMA_USER: root
+  #     PMA_PASSWORD: root
+  #   ports:
+  #     - "8091:80"
+# Volume for this project's specific data (if needed)
+# volumes:
+  # db_data removed - using shared MySQL volume instead
+  # Add project-specific volumes here if needed
+  # Example: uploads:
 
-volumes:
-  db_data:
+networks:
+  shared-network:
+    external: true  # This tells Docker to use an existing network
