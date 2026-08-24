@@ -50,7 +50,7 @@ function ResultSkeleton() {
 
 export default function WorkoutResultPage() {
   const { sessionId } = useParams<{ sessionId: string }>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [result, setResult] = useState<SessionResult | null>(null);
   const [error, setError] = useState('');
 
@@ -63,7 +63,7 @@ export default function WorkoutResultPage() {
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('result.loadError'));
     }
-  }, [sessionId, t]);
+  }, [sessionId, t, i18n.language]);
 
   useEffect(() => {
     load();

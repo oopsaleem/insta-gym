@@ -158,7 +158,7 @@ function ComboCard({ combo }: { combo: ProgramCombo }) {
 }
 
 export default function ExplorePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [data, setData] = useState<ExploreResponse | null>(null);
   const [error, setError] = useState('');
 
@@ -170,7 +170,7 @@ export default function ExplorePage() {
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('explore.loadError'));
     }
-  }, [t]);
+  }, [t, i18n.language]);
 
   useEffect(() => {
     load();

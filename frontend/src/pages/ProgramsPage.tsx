@@ -13,7 +13,7 @@ import { Skeleton } from '@/styles/base-nova/ui-rtl/skeleton';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/styles/base-nova/ui-rtl/empty';
 
 export default function ProgramsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [programs, setPrograms] = useState<Program[] | null>(null);
   const [loadError, setLoadError] = useState('');
   const [showForm, setShowForm] = useState(false);
@@ -26,7 +26,7 @@ export default function ProgramsPage() {
     } catch (err) {
       setLoadError(err instanceof ApiError ? err.message : t('programs.loadError'));
     }
-  }, [t]);
+  }, [t, i18n.language]);
 
   useEffect(() => {
     loadPrograms();

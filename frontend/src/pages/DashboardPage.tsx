@@ -50,7 +50,7 @@ function DashboardSkeleton() {
 }
 
 export default function DashboardPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [data, setData] = useState<DashboardSummary | null>(null);
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -65,7 +65,7 @@ export default function DashboardPage() {
     } catch (err) {
       setLoadError(err instanceof ApiError ? err.message : t('dashboard.loadError'));
     }
-  }, [t]);
+  }, [t, i18n.language]);
 
   useEffect(() => {
     load();

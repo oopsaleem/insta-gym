@@ -17,7 +17,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 const LIMIT = 30;
 
 export default function ExerciseLibraryPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -32,7 +32,7 @@ export default function ExerciseLibraryPage() {
   useEffect(() => {
     apiFetch<{ muscles: Muscle[] }>('muscles/list.php').then((res) => setMuscles(res.muscles)).catch(() => {});
     apiFetch<{ equipment: Equipment[] }>('equipment/list.php').then((res) => setEquipment(res.equipment)).catch(() => {});
-  }, []);
+  }, [i18n.language]);
 
   const load = useCallback(
     async (nextPage: number, append: boolean) => {
@@ -64,7 +64,7 @@ export default function ExerciseLibraryPage() {
     const id = window.setTimeout(() => load(1, false), 250);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, muscleId, equipmentId]);
+  }, [q, muscleId, equipmentId, i18n.language]);
 
   return (
     <div className="flex flex-col gap-6">

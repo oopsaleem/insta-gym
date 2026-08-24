@@ -14,7 +14,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '
 
 export default function ExerciseDetailPage() {
   const { exerciseId } = useParams<{ exerciseId: string }>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [exercise, setExercise] = useState<ExerciseDetail | null>(null);
   const [error, setError] = useState('');
 
@@ -27,7 +27,7 @@ export default function ExerciseDetailPage() {
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('exercises.loadError'));
     }
-  }, [exerciseId, t]);
+  }, [exerciseId, i18n.language, t]);
 
   useEffect(() => {
     setExercise(null);

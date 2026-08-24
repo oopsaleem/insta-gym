@@ -41,7 +41,7 @@ function setsSummary(day: ProgramDay['exercises'][number], t: TFunction): string
 export default function ProgramDetailPage() {
   const { programId } = useParams<{ programId: string }>();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [program, setProgram] = useState<ProgramDetail | null>(null);
   const [activeDay, setActiveDay] = useState<string>('');
   const [error, setError] = useState('');
@@ -61,7 +61,7 @@ export default function ProgramDetailPage() {
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('programDetail.loadError'));
     }
-  }, [programId, t]);
+  }, [programId, t, i18n.language]);
 
   useEffect(() => {
     load();

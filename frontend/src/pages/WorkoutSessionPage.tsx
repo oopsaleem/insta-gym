@@ -146,7 +146,7 @@ function DurationSetRow({
 export default function WorkoutSessionPage() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [session, setSession] = useState<SessionDetail | null>(null);
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [pickerExerciseId, setPickerExerciseId] = useState('');
@@ -179,14 +179,14 @@ export default function WorkoutSessionPage() {
     } catch (err) {
       setLoadError(err instanceof ApiError ? err.message : t('workout.loadError'));
     }
-  }, [sessionId, t]);
+  }, [sessionId, t, i18n.language]);
 
   useEffect(() => {
     load();
     apiFetch<{ exercises: Exercise[] }>('exercises/list.php', { query: { limit: 100 } })
       .then((res) => setExercises(res.exercises))
       .catch(() => {});
-  }, [load]);
+  }, [load, i18n.language]);
 
   function updateDraft(setId: number, patch: Partial<DraftSet>) {
     setDrafts((prev) => ({ ...prev, [setId]: { ...prev[setId], ...patch } }));
