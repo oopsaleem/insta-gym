@@ -8,3 +8,5 @@ backend/config/env.local.php
 
 RnD/
 backend/public/exercise-images/
+sql/02-seed.sql
+sql/03-seed-ar.sql
