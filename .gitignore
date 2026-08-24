@@ -1,11 +1,13 @@
 .agents/
+.claude/
+.codex/
+
 node_modules/
 frontend/dist/
 backend/config/env.local.php
 .env
 *.log
 .DS_Store
-
 RnD/
 backend/public/exercise-images/
 sql/02-seed.sql
